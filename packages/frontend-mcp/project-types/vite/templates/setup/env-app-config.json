@@ -1,0 +1,16 @@
+{
+  "id": "vite-env-app-config",
+  "type": "setup",
+  "framework": "vite",
+  "metadata": {
+    "displayName": "Vite App Config (env)",
+    "description": "App config that reads VITE_* from import.meta.env. Use for baseURL and other app settings in a fresh Vite project.",
+    "author": "MCP Core",
+    "version": "1.0.0"
+  },
+  "inputs": [],
+  "output": {
+    "targetPathPattern": "src/config/appConfig.ts"
+  },
+  "template": "/**\n * App config — reads from import.meta.env (Vite).\n * All custom env vars must be prefixed with VITE_.\n */\nexport const appConfig = {\n  baseUrl: import.meta.env.VITE_API_URL ?? '',\n  env: import.meta.env.MODE,\n} as const;\n"
+}

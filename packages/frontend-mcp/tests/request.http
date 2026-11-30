@@ -1,0 +1,5 @@
+### Health Check
+GET http://localhost:4000/health
+
+### Get Auto Context
+GET http://localhost:4000/auto-context

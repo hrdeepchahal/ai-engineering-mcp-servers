@@ -1,0 +1,29 @@
+{
+  "id": "zod-feature-schema",
+  "type": "service",
+  "framework": "agnostic",
+  "metadata": {
+    "displayName": "Zod Feature Schema (Shared Validation)",
+    "description": "Generates a centralized Zod schema file for a feature. This schema is the SINGLE SOURCE OF TRUTH — used by both form components (client-side validation) and RTK Query API slices (request/response validation). Includes Create, Update (partial), and Response schemas with TypeScript type inference.",
+    "author": "MCP Core",
+    "version": "1.0.0"
+  },
+  "inputs": [
+    {
+      "name": "FeatureName",
+      "type": "string",
+      "description": "PascalCase name of the feature (e.g. User, Product, Order).",
+      "required": true
+    },
+    {
+      "name": "FIELDS",
+      "type": "string",
+      "description": "The Zod field definitions to include in the Create schema. The AI must generate appropriate z.string(), z.number(), z.boolean() etc. with clear validation messages for each field.",
+      "required": true
+    }
+  ],
+  "output": {
+    "targetPathPattern": "src/types/{{FeatureName}}.schema.ts"
+  },
+  "template": "import { z } from 'zod';\n\n// ─────────────────────────────────────────────────────────────────────────────\n// {{FeatureName}} Schemas — Single Source of Truth\n//\n// These schemas are used by:\n//   1. Form components (client-side validation via zod-formik-adapter)\n//   2. RTK Query mutations (request validation via Schema.parse())\n//   3. RTK Query queries (response validation via Schema.parse() in transformResponse)\n//\n// IMPORTANT: Never duplicate these validations. Always import from this file.\n// ─────────────────────────────────────────────────────────────────────────────\n\n/**\n * Schema for creating a new {{FeatureName}}.\n * All validation messages must be clear and user-facing.\n */\nexport const Create{{FeatureName}}Schema = z.object({\n  // TODO: Replace with actual fields.\n  // name: z.string()\n  //   .min(1, 'Name is required')\n  //   .max(100, 'Name must not exceed 100 characters'),\n  // email: z.string()\n  //   .min(1, 'Email is required')\n  //   .email('Please enter a valid email address'),\n  {{FIELDS}}\n});\n\n/** Inferred TypeScript type for create operations. */\nexport type TCreate{{FeatureName}}Values = z.infer<typeof Create{{FeatureName}}Schema>;\n\n/**\n * Schema for updating an existing {{FeatureName}}.\n * All fields are optional (partial update).\n */\nexport const Update{{FeatureName}}Schema = Create{{FeatureName}}Schema.partial();\n\n/** Inferred TypeScript type for update operations. */\nexport type TUpdate{{FeatureName}}Values = z.infer<typeof Update{{FeatureName}}Schema>;\n\n/**\n * Schema for {{FeatureName}} API response.\n * Extends the create schema with server-generated fields.\n */\nexport const {{FeatureName}}ResponseSchema = Create{{FeatureName}}Schema.extend({\n  id: z.string().min(1),\n  createdAt: z.string().datetime(),\n  updatedAt: z.string().datetime(),\n});\n\n/** Inferred TypeScript type for API response. */\nexport type T{{FeatureName}}Response = z.infer<typeof {{FeatureName}}ResponseSchema>;\n\n/** Schema for a list/paginated response of {{FeatureName}} items. */\nexport const {{FeatureName}}ListResponseSchema = z.object({\n  data: z.array({{FeatureName}}ResponseSchema),\n  total: z.number(),\n  page: z.number(),\n  limit: z.number(),\n});\n\n/** Inferred TypeScript type for list response. */\nexport type T{{FeatureName}}ListResponse = z.infer<typeof {{FeatureName}}ListResponseSchema>;\n"
+}

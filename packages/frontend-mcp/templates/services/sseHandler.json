@@ -1,0 +1,23 @@
+{
+  "id": "sse-handler",
+  "type": "service",
+  "framework": "agnostic",
+  "metadata": {
+    "displayName": "SSE stream handler",
+    "description": "Standard SSE stream handler using native fetch. Required pattern for all SSE endpoints.",
+    "author": "MCP Core",
+    "version": "1.0.0"
+  },
+  "inputs": [
+    {
+      "name": "APP_CONFIG_IMPORT",
+      "type": "string",
+      "description": "Path to your app configuration (e.g., import { appConfig } from '...').",
+      "required": true
+    }
+  ],
+  "output": {
+    "targetPathPattern": "src/services/sseHandler.ts"
+  },
+  "template": "{{APP_CONFIG_IMPORT}}\n\nexport interface SSELifecycle {\n  updateCachedData: (updater: (draft: unknown) => void) => void;\n  cacheEntryRemoved: Promise<void>;\n}\n\nexport type ProcessDataFn = (data: unknown, updateCachedData: SSELifecycle['updateCachedData']) => boolean;\n\nexport async function handleSSE(\n  endpoint: string,\n  lifecycle: SSELifecycle,\n  processData: ProcessDataFn\n): Promise<void> {\n  const controller = new AbortController();\n  const fullUrl = `${appConfig.baseUrl}${endpoint}`;\n\n  lifecycle.cacheEntryRemoved.then(() => {\n    controller.abort();\n  }).catch(() => {});\n\n  try {\n    const response = await fetch(fullUrl, {\n      signal: controller.signal,\n      headers: {\n        Accept: 'text/event-stream',\n      },\n    });\n\n    if (!response.body) {\n      throw new Error('No readable stream available in the response');\n    }\n\n    const reader = response.body.getReader();\n    const decoder = new TextDecoder();\n    let buffer = '';\n\n    while (true) {\n      const { done, value } = await reader.read();\n      if (done) break;\n\n      buffer += decoder.decode(value, { stream: true });\n      const lines = buffer.split('\\n');\n      buffer = lines.pop() ?? '';\n\n      for (const line of lines) {\n        if (line.startsWith('data: ')) {\n          const payload = line.slice(6).trim();\n          if (payload === '[DONE]') {\n            controller.abort();\n            return;\n          }\n          try {\n            const data = JSON.parse(payload);\n            const shouldStop = processData(data, lifecycle.updateCachedData);\n            if (shouldStop) {\n              controller.abort();\n              return;\n            }\n          } catch (e) {\n            // Malformed JSON data, safely ignore or log\n          }\n        }\n      }\n    }\n  } catch (err) {\n    if (err instanceof Error && err.name === 'AbortError') return;\n    throw err;\n  }\n}\n"
+}

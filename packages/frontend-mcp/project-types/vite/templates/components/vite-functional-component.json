@@ -1,0 +1,33 @@
+{
+  "id": "vite-functional-component",
+  "type": "component",
+  "framework": "vite",
+  "metadata": {
+    "displayName": "Vite Functional Component",
+    "description": "Standard Vite+React functional component with co-located SCSS styles and an index re-export. Automatically follows MCP Level 1 folder rules. Uses import.meta.env for environment variables.",
+    "author": "MCP Core",
+    "version": "1.0.0"
+  },
+  "inputs": [
+    {
+      "name": "ComponentName",
+      "type": "string",
+      "description": "The PascalCase name of the component.",
+      "required": true
+    }
+  ],
+  "output": {
+    "targetPathPattern": "src/components/{{ComponentName}}/{{ComponentName}}.tsx",
+    "coLocatedFiles": [
+      {
+        "extension": ".module.scss",
+        "template": ".container {\n  // Component-specific styles for {{ComponentName}}\n}\n"
+      },
+      {
+        "extension": "index.ts",
+        "template": "export { default } from './{{ComponentName}}';\nexport * from './{{ComponentName}}';\n"
+      }
+    ]
+  },
+  "template": "import React from 'react';\nimport styles from './{{ComponentName}}.module.scss';\n\nexport interface {{ComponentName}}Props {\n  // Define props here\n}\n\nexport default function {{ComponentName}}({}: {{ComponentName}}Props) {\n  return (\n    <div className={styles.container}>\n      <h1>{{ComponentName}}</h1>\n    </div>\n  );\n}\n"
+}

@@ -1,0 +1,94 @@
+{
+  "_meta": {
+    "version": "0.1.0",
+    "authority": "level-1",
+    "description": "Vite-specific architecture overrides. Extends the global architecture rules. Level 1 = always enforced, no exceptions.",
+    "updatedAt": "2026-02-25",
+    "framework": "vite"
+  },
+
+  "projectRoot": {
+    "required": ["src", "public", "index.html", "vite.config.ts"],
+    "optional": ["tests", "docs", ".mcp", "vite.config.js"],
+    "forbidden": ["public/index.html"],
+    "notes": "Vite places index.html at the project root (not inside public/). vite.config.ts is required at root. The public/ folder is still used for static assets that bypass the bundler."
+  },
+
+  "src": {
+    "required": [
+      "main.tsx",
+      "components",
+      "pages",
+      "services",
+      "store",
+      "hooks",
+      "utils",
+      "types",
+      "constants",
+      "styles",
+      "assets"
+    ],
+    "optional": ["contexts", "layouts", "guards", "vite-env.d.ts"],
+    "forbidden": [],
+    "notes": "src/main.tsx is the Vite entry point. src/vite-env.d.ts holds Vite client type declarations. All other folders follow the same rules as the global React architecture."
+  },
+
+  "viteSpecific": {
+    "configFile": {
+      "mustGoIn": "project root",
+      "example": "vite.config.ts",
+      "reason": "Vite requires its config file at the project root. Never place it inside src/."
+    },
+    "entryPoint": {
+      "mustGoIn": "src/main.tsx",
+      "example": "src/main.tsx",
+      "reason": "Vite's HTML entry (<script type='module' src='/src/main.tsx'>) points here. Do not use src/index.tsx."
+    },
+    "envVars": {
+      "prefix": "VITE_",
+      "access": "import.meta.env.VITE_*",
+      "forbidden": "process.env.*",
+      "reason": "Vite uses import.meta.env for environment variables. process.env does not work in Vite browser builds. All custom env vars must be prefixed with VITE_."
+    },
+    "buildOutput": {
+      "directory": "dist/",
+      "notes": "Vite outputs to dist/ by default, not build/. Do not hardcode 'build/' in scripts or CI configs."
+    },
+    "pathAliases": {
+      "defineIn": "vite.config.ts resolve.alias",
+      "example": "{ '@': path.resolve(__dirname, './src') }",
+      "reason": "Path aliases must be defined in vite.config.ts. Never use relative ../../ imports deeper than 2 levels."
+    }
+  },
+
+  "absoluteForbiddenPatterns": [
+    {
+      "pattern": "process.env.* for environment variables",
+      "bad": "process.env.REACT_APP_API_URL",
+      "good": "import.meta.env.VITE_API_URL",
+      "severity": "error",
+      "reason": "Vite does not inject process.env into browser bundles. Use import.meta.env with VITE_ prefix."
+    },
+    {
+      "pattern": "index.html inside public/ folder",
+      "bad": "public/index.html",
+      "good": "index.html at project root",
+      "severity": "error",
+      "reason": "Vite's entry HTML lives at the project root. Placing it in public/ breaks the Vite build pipeline."
+    },
+    {
+      "pattern": "src/index.tsx as entry point",
+      "bad": "src/index.tsx",
+      "good": "src/main.tsx",
+      "severity": "error",
+      "reason": "Vite convention uses src/main.tsx as the entry point, not src/index.tsx."
+    },
+    {
+      "pattern": "Create React App style config overrides",
+      "bad": "react-app-rewired, craco, customize-cra",
+      "good": "Configure directly in vite.config.ts",
+      "severity": "error",
+      "reason": "CRA-specific tooling is incompatible with Vite. All build config lives in vite.config.ts."
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "vite-custom-hook",
+  "type": "hook",
+  "framework": "vite",
+  "metadata": {
+    "displayName": "Vite Custom Hook",
+    "description": "Standard custom React hook for Vite projects. Extracts reusable stateful logic out of components. Follows MCP naming and placement rules.",
+    "author": "MCP Core",
+    "version": "1.0.0"
+  },
+  "inputs": [
+    {
+      "name": "HookName",
+      "type": "string",
+      "description": "The camelCase name of the hook WITHOUT the 'use' prefix (e.g. 'Auth' → generates 'useAuth').",
+      "required": true
+    },
+    {
+      "name": "ReturnType",
+      "type": "string",
+      "description": "The TypeScript return type of the hook (e.g. '{ data: User | null; isLoading: boolean }').",
+      "required": false
+    }
+  ],
+  "output": {
+    "targetPathPattern": "src/hooks/use{{HookName}}.ts"
+  },
+  "template": "import { useState, useEffect } from 'react';\n\nexport function use{{HookName}}() {\n  const [data, setData] = useState(null);\n  const [isLoading, setIsLoading] = useState(false);\n  const [error, setError] = useState<Error | null>(null);\n\n  useEffect(() => {\n    // Hook logic here\n  }, []);\n\n  return { data, isLoading, error };\n}\n"
+}

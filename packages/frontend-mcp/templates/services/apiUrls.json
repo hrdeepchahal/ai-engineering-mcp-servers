@@ -1,0 +1,16 @@
+{
+  "id": "api-urls",
+  "type": "service",
+  "framework": "agnostic",
+  "metadata": {
+    "displayName": "API URLs Registry",
+    "description": "Centralized registry for all API endpoint URLs. One file for the entire project.",
+    "author": "MCP Core",
+    "version": "1.0.0"
+  },
+  "inputs": [],
+  "output": {
+    "targetPathPattern": "src/services/apiUrls.ts"
+  },
+  "template": "/**\n * API URLs Registry\n * All URLs must be relative paths (no http:// prefix)\n * Every service/slice must import from this file — no hardcoded URLs elsewhere\n */\nexport const API_URLS = {\n  AUTH: {\n    LOGIN: '/auth/login',\n    LOGOUT: '/auth/logout',\n    PROFILE: '/auth/profile',\n  },\n  EXAMPLE: { HEALTH: '/api/health' },\n  // Add feature-specific URLs using UPPER_SNAKE_CASE keys below\n} as const;\n"
+}

@@ -1,0 +1,86 @@
+{
+  "_meta": {
+    "version": "0.1.0",
+    "authority": "level-2",
+    "description": "Next.js-specific package policy overrides. Merged on top of global package-policies.json. Only categories listed here are overridden — all others inherit global policy.",
+    "updatedAt": "2026-02-25",
+    "framework": "next"
+  },
+
+  "categories": {
+    "authentication": {
+      "preferred": "next-auth (Auth.js v5)",
+      "conflictMode": "ask",
+      "askMessage": "Your project needs authentication. The MCP standard for Next.js is NextAuth.js (Auth.js v5). Should I use NextAuth? (yes / no)",
+      "alternatives": ["clerk", "lucia"],
+      "forbidden": [],
+      "notes": "NextAuth.js v5 (Auth.js) is the battle-tested standard for Next.js auth. Clerk is acceptable for teams that prefer a managed service. If user declines NextAuth, follow user's choice freely (adaptive fallback)."
+    },
+    "dataFetching": {
+      "preferred": "Next.js native fetch with cache/revalidate (Server Components) or RTK Query (Client Components)",
+      "conflictMode": "warn",
+      "alternatives": ["@tanstack/react-query (for client-side)"],
+      "forbidden": [
+        {
+          "package": "axios in Server Components",
+          "blockMessage": "Avoid axios in Server Components. Next.js extends the native fetch() with cache and revalidate options. Use fetch() in Server Components for automatic deduplication and caching."
+        }
+      ],
+      "notes": "Server Components: use native fetch() with { cache: 'force-cache' } or { next: { revalidate: 60 } }. Client Components: use RTK Query or React Query. Never mix both in one component."
+    },
+    "i18n": {
+      "preferred": "next-intl",
+      "conflictMode": "adaptive",
+      "alternatives": ["next-i18next"],
+      "forbidden": [],
+      "notes": "next-intl has first-class support for Next.js App Router. If project already uses next-i18next, continue using it."
+    },
+    "orm": {
+      "preferred": "prisma",
+      "conflictMode": "ask",
+      "askMessage": "Your project needs database access. The MCP standard is Prisma ORM. Should I use Prisma? (yes / no)",
+      "alternatives": ["drizzle"],
+      "forbidden": [],
+      "notes": "Prisma is the most widely used ORM in the Next.js ecosystem. Drizzle is a lightweight alternative acceptable for performance-sensitive apps."
+    },
+    "imageOptimization": {
+      "preferred": "next/image",
+      "conflictMode": "strict",
+      "alternatives": [],
+      "forbidden": [
+        {
+          "package": "plain <img> tag for local/CMS images",
+          "blockMessage": "Use <Image> from next/image instead of plain <img>. next/image provides automatic WebP conversion, lazy loading, and layout optimization."
+        }
+      ],
+      "notes": "next/image is a Level 1 rule for Next.js projects. Always use it for local images, CMS images, and any image where dimensions are known."
+    },
+    "routing": {
+      "preferred": "Next.js App Router (built-in)",
+      "conflictMode": "strict",
+      "alternatives": [],
+      "forbidden": [
+        {
+          "package": "react-router-dom",
+          "blockMessage": "Do not add react-router-dom to a Next.js project. Next.js has built-in file-based routing via the app/ directory. Adding react-router-dom creates a conflicting dual-router setup."
+        }
+      ],
+      "notes": "Next.js App Router is the only routing system allowed. Never install react-router-dom, wouter, or any third-party router."
+    },
+    "testing": {
+      "preferred": "jest + @testing-library/react",
+      "conflictMode": "warn",
+      "alternatives": ["vitest + @testing-library/react"],
+      "forbidden": [],
+      "notes": "Next.js has official Jest integration. Vitest can also be configured but requires additional setup. Either is acceptable — follow the project's existing choice."
+    },
+    "styling": {
+      "preferred": "tailwindcss",
+      "conflictMode": "ask",
+      "askMessage": "Your project uses a different CSS approach. The MCP standard is Tailwind CSS. Should I use Tailwind for this component? (yes / no)",
+      "alternatives": ["CSS Modules (.module.css)", "sass/scss"],
+      "forbidden": [],
+      "notes": "Tailwind is the most common styling choice in the Next.js ecosystem. CSS Modules are a built-in alternative (note: .module.css is acceptable in Next.js, unlike plain React where .module.scss is required)."
+    }
+  }
+}

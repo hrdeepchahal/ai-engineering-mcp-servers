@@ -1,0 +1,5 @@
+node_modules/
+
+# Environment variables — never commit real .env
+.env
+# .env.example is safe to commit (no secrets, just structure)

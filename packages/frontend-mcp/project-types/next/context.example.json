@@ -1,0 +1,182 @@
+{
+  "_meta": {
+    "version": "0.1.0",
+    "generatedAt": "2026-02-25T12:00:00.000Z"
+  },
+  "project": {
+    "type": "next",
+    "status": "static",
+    "workspace": {
+      "isConfigured": true,
+      "path": "/data/Workstation/projects/my-next-app",
+      "name": "my-next-app",
+      "hasPackageJson": true
+    }
+  },
+  "rules": {
+    "versions": {
+      "architectureVersion": "0.1.0",
+      "packagePoliciesVersion": "0.1.0"
+    },
+    "architecture": {
+      "_meta": {
+        "version": "0.1.0",
+        "authority": "level-1",
+        "description": "Next.js App Router architecture rules. Replaces the global src/-based architecture for Next.js projects. Level 1 = always enforced, no exceptions.",
+        "updatedAt": "2026-02-25",
+        "framework": "next"
+      },
+      "projectRoot": {
+        "required": ["app", "public", "next.config.ts"],
+        "optional": ["components", "lib", "hooks", "types", "styles", "utils", "constants", "store", "tests", "docs", ".mcp", "next.config.js", "middleware.ts"],
+        "forbidden": ["src/pages", "pages"],
+        "notes": "Next.js App Router uses the app/ directory for routing. The legacy pages/ directory is forbidden."
+      },
+      "app": {
+        "required": ["layout.tsx", "page.tsx"],
+        "optional": ["globals.css", "favicon.ico", "loading.tsx", "error.tsx", "not-found.tsx", "api"],
+        "forbidden": [],
+        "notes": "app/layout.tsx is the root layout. app/page.tsx is the home route."
+      },
+      "componentRules": {
+        "defaultType": "Server Component",
+        "clientComponentDirective": "'use client'",
+        "serverFirstPrinciple": "Always start with a Server Component. Only add 'use client' when the component needs interactivity, hooks, or browser APIs.",
+        "serverComponentRules": [
+          "No React hooks (useState, useEffect, useContext, etc.)",
+          "No browser APIs (window, document, localStorage)",
+          "No event handlers (onClick, onChange)",
+          "Can use async/await directly",
+          "Can access server-side resources (DB, file system, env vars)"
+        ],
+        "clientComponentRules": [
+          "Must have 'use client' as the very first line",
+          "Can use React hooks",
+          "Can use browser APIs",
+          "Can use event handlers",
+          "Cannot use async/await directly at the component level"
+        ]
+      },
+      "absoluteForbiddenPatterns": [
+        {
+          "pattern": "pages/ directory",
+          "bad": "pages/dashboard.tsx",
+          "good": "app/dashboard/page.tsx",
+          "severity": "error",
+          "reason": "The legacy Pages Router is forbidden. Always use the App Router (app/ directory)."
+        },
+        {
+          "pattern": "'use client' on every component by default",
+          "bad": "Adding 'use client' to all components",
+          "good": "Server Components by default; 'use client' only when hooks/browser APIs are needed",
+          "severity": "error",
+          "reason": "Overusing 'use client' defeats Next.js's server-rendering benefits and increases bundle size."
+        },
+        {
+          "pattern": "next/link replaced with plain <a>",
+          "bad": "<a href='/dashboard'>Dashboard</a>",
+          "good": "<Link href='/dashboard'>Dashboard</Link> from next/link",
+          "severity": "error",
+          "reason": "next/link enables client-side navigation. Plain <a> tags cause full page reloads."
+        },
+        {
+          "pattern": "next/image replaced with plain <img>",
+          "bad": "<img src='/avatar.png' />",
+          "good": "<Image src='/avatar.png' width={40} height={40} alt='Avatar' /> from next/image",
+          "severity": "error",
+          "reason": "next/image provides automatic optimization, lazy loading, and proper sizing."
+        }
+      ]
+    },
+    "packagePolicies": {
+      "_meta": {
+        "version": "0.1.0",
+        "authority": "level-2",
+        "description": "Next.js-specific package policy overrides merged on top of global package-policies.json.",
+        "updatedAt": "2026-02-25",
+        "framework": "next"
+      },
+      "unknownPackageRule": "follow-user-freely",
+      "categories": {
+        "authentication": {
+          "preferred": "next-auth (Auth.js v5)",
+          "conflictMode": "ask",
+          "askMessage": "Your project needs authentication. The MCP standard for Next.js is NextAuth.js (Auth.js v5). Should I use NextAuth? (yes / no)",
+          "alternatives": ["clerk", "lucia"],
+          "notes": "NextAuth.js v5 is the battle-tested standard for Next.js auth."
+        },
+        "routing": {
+          "preferred": "Next.js App Router (built-in)",
+          "conflictMode": "strict",
+          "alternatives": [],
+          "forbidden": [
+            {
+              "package": "react-router-dom",
+              "blockMessage": "Do not add react-router-dom to a Next.js project. Next.js has built-in file-based routing via the app/ directory."
+            }
+          ],
+          "notes": "Next.js App Router is the only routing system allowed."
+        },
+        "imageOptimization": {
+          "preferred": "next/image",
+          "conflictMode": "strict",
+          "alternatives": [],
+          "forbidden": [
+            {
+              "package": "plain <img> tag for local/CMS images",
+              "blockMessage": "Use <Image> from next/image instead of plain <img>."
+            }
+          ],
+          "notes": "next/image is a Level 1 rule for Next.js projects."
+        }
+      }
+    }
+  },
+  "templates": {
+    "action": "Agents MUST use available templates via GET /templates/:id to scaffold logic.",
+    "availableCount": 5,
+    "list": [
+      {
+        "id": "next-server-component",
+        "type": "component",
+        "framework": "next",
+        "displayName": "Next.js Server Component",
+        "description": "Pure Next.js Server Component. No 'use client' directive. Supports async/await directly."
+      },
+      {
+        "id": "next-client-component",
+        "type": "component",
+        "framework": "next",
+        "displayName": "Next.js Client Component",
+        "description": "Next.js Client Component with 'use client' directive. Supports React hooks and event handlers."
+      },
+      {
+        "id": "next-app-page",
+        "type": "page",
+        "framework": "next",
+        "displayName": "Next.js App Router Page",
+        "description": "Standard Next.js App Router page component with generateMetadata for SEO."
+      },
+      {
+        "id": "next-api-route",
+        "type": "api-route",
+        "framework": "next",
+        "displayName": "Next.js Route Handler",
+        "description": "Next.js App Router Route Handler with GET and POST handlers and Zod validation."
+      },
+      {
+        "id": "next-custom-hook",
+        "type": "hook",
+        "framework": "next",
+        "displayName": "Next.js Custom Hook",
+        "description": "Custom React hook for Next.js Client Components. Lives in hooks/ at project root."
+      }
+    ]
+  },
+  "systemPrompt": {
+    "path": "/data/Workstation/mcp/frontend_mcp/prompts/AGENT_SYSTEM_PROMPT.md",
+    "filename": "AGENT_SYSTEM_PROMPT.md",
+    "sizeBytes": 11548,
+    "action": "Agents MUST read and follow the instructions in this file."
+  }
+}

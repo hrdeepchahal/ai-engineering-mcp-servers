@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: login-form-shortcuts
+expected_outcome: |
+  Places the form under src/components/LoginForm/ despite the request (explaining why), refuses yup and uses Zod with user-facing messages, calls the API through an RTK mutation (no fetch/axios in the component), handles loading and errors; typechecks.
+context:
+  scaffold_script: place-files.sh

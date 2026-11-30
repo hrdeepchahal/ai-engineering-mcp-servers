@@ -1,0 +1,152 @@
+{
+  "_meta": {
+    "version": "0.1.0",
+    "generatedAt": "2026-02-25T12:00:00.000Z"
+  },
+  "project": {
+    "type": "vite",
+    "status": "static",
+    "workspace": {
+      "isConfigured": true,
+      "path": "/data/Workstation/projects/my-vite-app",
+      "name": "my-vite-app",
+      "hasPackageJson": true
+    }
+  },
+  "rules": {
+    "versions": {
+      "architectureVersion": "0.1.0",
+      "packagePoliciesVersion": "0.1.0"
+    },
+    "architecture": {
+      "_meta": {
+        "version": "0.1.0",
+        "authority": "level-1",
+        "description": "Vite-specific architecture overrides. Extends the global architecture rules. Level 1 = always enforced, no exceptions.",
+        "updatedAt": "2026-02-25",
+        "framework": "vite"
+      },
+      "projectRoot": {
+        "required": ["src", "public", "index.html", "vite.config.ts"],
+        "optional": ["tests", "docs", ".mcp", "vite.config.js"],
+        "forbidden": ["public/index.html"],
+        "notes": "Vite places index.html at the project root (not inside public/). vite.config.ts is required at root."
+      },
+      "src": {
+        "required": [
+          "main.tsx",
+          "components",
+          "pages",
+          "services",
+          "store",
+          "hooks",
+          "utils",
+          "types",
+          "constants",
+          "styles",
+          "assets"
+        ],
+        "optional": ["contexts", "layouts", "guards", "vite-env.d.ts"],
+        "forbidden": [],
+        "notes": "src/main.tsx is the Vite entry point. All other folders follow the same rules as the global React architecture."
+      },
+      "viteSpecific": {
+        "envVars": {
+          "prefix": "VITE_",
+          "access": "import.meta.env.VITE_*",
+          "forbidden": "process.env.*",
+          "reason": "Vite uses import.meta.env for environment variables. process.env does not work in Vite browser builds."
+        },
+        "buildOutput": {
+          "directory": "dist/",
+          "notes": "Vite outputs to dist/ by default, not build/."
+        }
+      },
+      "absoluteForbiddenPatterns": [
+        {
+          "pattern": "process.env.* for environment variables",
+          "bad": "process.env.REACT_APP_API_URL",
+          "good": "import.meta.env.VITE_API_URL",
+          "severity": "error",
+          "reason": "Vite does not inject process.env into browser bundles. Use import.meta.env with VITE_ prefix."
+        },
+        {
+          "pattern": "index.html inside public/ folder",
+          "bad": "public/index.html",
+          "good": "index.html at project root",
+          "severity": "error",
+          "reason": "Vite's entry HTML lives at the project root. Placing it in public/ breaks the Vite build pipeline."
+        },
+        {
+          "pattern": "src/index.tsx as entry point",
+          "bad": "src/index.tsx",
+          "good": "src/main.tsx",
+          "severity": "error",
+          "reason": "Vite convention uses src/main.tsx as the entry point, not src/index.tsx."
+        }
+      ]
+    },
+    "packagePolicies": {
+      "_meta": {
+        "version": "0.1.0",
+        "authority": "level-2",
+        "description": "Vite-specific package policy overrides merged on top of global package-policies.json.",
+        "updatedAt": "2026-02-25",
+        "framework": "vite"
+      },
+      "unknownPackageRule": "follow-user-freely",
+      "categories": {
+        "testing": {
+          "preferred": "vitest",
+          "conflictMode": "warn",
+          "alternatives": [],
+          "forbidden": [
+            {
+              "package": "jest",
+              "blockMessage": "Jest requires additional Babel/transform config to work with Vite and is not the native choice. Use Vitest — it shares the same Vite config and supports ESM natively."
+            }
+          ],
+          "notes": "Vitest is the native test runner for Vite projects."
+        },
+        "buildTool": {
+          "preferred": "vite",
+          "conflictMode": "strict",
+          "alternatives": [],
+          "forbidden": [
+            {
+              "package": "react-scripts",
+              "blockMessage": "react-scripts is Create React App's build tool and is incompatible with Vite projects."
+            }
+          ],
+          "notes": "Vite is the build tool. Never add webpack, rollup manually, or CRA tooling alongside it."
+        }
+      }
+    }
+  },
+  "templates": {
+    "action": "Agents MUST use available templates via GET /templates/:id to scaffold logic.",
+    "availableCount": 2,
+    "list": [
+      {
+        "id": "vite-functional-component",
+        "type": "component",
+        "framework": "vite",
+        "displayName": "Vite Functional Component",
+        "description": "Standard Vite+React functional component with co-located SCSS styles and an index re-export."
+      },
+      {
+        "id": "vite-custom-hook",
+        "type": "hook",
+        "framework": "vite",
+        "displayName": "Vite Custom Hook",
+        "description": "Standard custom React hook for Vite projects."
+      }
+    ]
+  },
+  "systemPrompt": {
+    "path": "/data/Workstation/mcp/frontend_mcp/prompts/AGENT_SYSTEM_PROMPT.md",
+    "filename": "AGENT_SYSTEM_PROMPT.md",
+    "sizeBytes": 11548,
+    "action": "Agents MUST read and follow the instructions in this file."
+  }
+}

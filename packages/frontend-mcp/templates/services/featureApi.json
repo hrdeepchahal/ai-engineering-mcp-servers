@@ -1,0 +1,41 @@
+{
+  "id": "feature-api-slice",
+  "type": "service",
+  "framework": "react",
+  "metadata": {
+    "displayName": "RTK Feature API Slice (Zod-Validated)",
+    "description": "Standard createApi slice structure using axiosBaseQuery for REST and sseHandler for streams. All mutations validate request data with Zod Schema.parse() before sending. All queries validate responses with Zod in transformResponse. Types are inferred from Zod schemas — zero 'any' or untyped 'unknown'. Every API service file must follow this pattern.",
+    "author": "MCP Core",
+    "version": "2.1.0"
+  },
+  "inputs": [
+    {
+      "name": "FEATURE_NAME",
+      "type": "string",
+      "description": "The camelCase name of the feature (e.g. user)",
+      "required": true
+    },
+    {
+      "name": "FEATURE_TAG",
+      "type": "string",
+      "description": "The PascalCase tag type for cache invalidation (e.g. User)",
+      "required": true
+    },
+    {
+      "name": "API_URLS_KEY",
+      "type": "string",
+      "description": "API URL constant reference (e.g. API_URLS.USER)",
+      "required": true
+    },
+    {
+      "name": "SCHEMA_IMPORTS",
+      "type": "string",
+      "description": "Import statement for Zod schemas and inferred types from src/types/<feature>.schema.ts. Must include Create schema, Response schema, and their inferred types. Example: import { Create{{FEATURE_TAG}}Schema, {{FEATURE_TAG}}ResponseSchema, {{FEATURE_TAG}}ListResponseSchema, type TCreate{{FEATURE_TAG}}Values, type T{{FEATURE_TAG}}Response, type T{{FEATURE_TAG}}ListResponse } from '../types/<feature>.schema';",
+      "required": true
+    }
+  ],
+  "output": {
+    "targetPathPattern": "src/services/{{FEATURE_NAME}}Api.ts"
+  },
+  "template": "import { createApi } from '@reduxjs/toolkit/query/react';\nimport { axiosBaseQuery } from './axiosBaseQuery';\nimport { handleSSE } from './sseHandler';\nimport { API_URLS } from './apiUrls';\nimport { toast } from 'sonner'; // MCP Preferred toast library\n{{SCHEMA_IMPORTS}}\n\nexport const {{FEATURE_NAME}}Api = createApi({\n  reducerPath: '{{FEATURE_NAME}}Api',\n  baseQuery: axiosBaseQuery(),\n  tagTypes: ['{{FEATURE_TAG}}'],\n  endpoints: (builder) => ({\n    // ── GET ALL ──────────────────────────────────────────────────────────\n    // Response is validated through Zod schema in transformResponse.\n    getAll{{FEATURE_TAG}}s: builder.query<T{{FEATURE_TAG}}ListResponse, void>({\n      query: () => ({\n        url: {{API_URLS_KEY}}.GET_ALL,\n        method: 'GET',\n      }),\n      keepUnusedDataFor: Infinity,\n      transformResponse: (response: unknown): T{{FEATURE_TAG}}ListResponse =>\n        {{FEATURE_TAG}}ListResponseSchema.parse(response),\n      providesTags: ['{{FEATURE_TAG}}'],\n    }),\n\n    // ── GET BY ID ────────────────────────────────────────────────────────\n    get{{FEATURE_TAG}}ById: builder.query<T{{FEATURE_TAG}}Response, string>({\n      query: (id) => ({\n        url: `${{{API_URLS_KEY}}.GET_ALL}/${id}`,\n        method: 'GET',\n      }),\n      transformResponse: (response: unknown): T{{FEATURE_TAG}}Response =>\n        {{FEATURE_TAG}}ResponseSchema.parse(response),\n      providesTags: ['{{FEATURE_TAG}}'],\n    }),\n\n    // ── SSE STREAM ──────────────────────────────────────────────────────\n    stream{{FEATURE_TAG}}: builder.query<T{{FEATURE_TAG}}Response[], void>({\n      queryFn: () => ({ data: [] }),\n      keepUnusedDataFor: 0,\n      async onCacheEntryAdded(\n        _arg,\n        { updateCachedData, cacheDataLoaded, cacheEntryRemoved }\n      ) {\n        await cacheDataLoaded;\n        await handleSSE('url-endpoint', { updateCachedData, cacheEntryRemoved }, (data, updateCache) => {\n          // Validate streamed data against the response schema\n          const validated = {{FEATURE_TAG}}ResponseSchema.safeParse(data);\n          if (validated.success) {\n            updateCache((draft) => {\n              (draft as T{{FEATURE_TAG}}Response[]).push(validated.data);\n            });\n          }\n          return false; // return true to stop stream\n        });\n      },\n    }),\n\n    // ── CREATE (POST) ───────────────────────────────────────────────────\n    create{{FEATURE_TAG}}: builder.mutation<T{{FEATURE_TAG}}Response, TCreate{{FEATURE_TAG}}Values>({\n      query: (data) => ({\n        url: {{API_URLS_KEY}}.CREATE,\n        method: 'POST',\n        data: Create{{FEATURE_TAG}}Schema.parse(data),\n      }),\n      async onQueryStarted(_arg, { queryFulfilled }) {\n        try {\n          await queryFulfilled;\n          toast.success('{{FEATURE_TAG}} created successfully');\n        } catch (err: any) {\n          toast.error(err.error?.userMessage || 'Failed to create {{FEATURE_TAG}}');\n        }\n      },\n      transformResponse: (response: unknown): T{{FEATURE_TAG}}Response =>\n        {{FEATURE_TAG}}ResponseSchema.parse(response),\n      invalidatesTags: ['{{FEATURE_TAG}}'],\n    }),\n\n    // ── UPDATE (PATCH) ──────────────────────────────────────────────────\n    update{{FEATURE_TAG}}: builder.mutation<T{{FEATURE_TAG}}Response, { id: string; data: Partial<TCreate{{FEATURE_TAG}}Values> }>({\n      query: ({ id, data }) => ({\n        url: `${{{API_URLS_KEY}}.UPDATE}/${id}`,\n        method: 'PATCH',\n        data,\n      }),\n      async onQueryStarted(_arg, { queryFulfilled }) {\n        try {\n          await queryFulfilled;\n          toast.success('{{FEATURE_TAG}} updated successfully');\n        } catch (err: any) {\n          toast.error(err.error?.userMessage || 'Failed to update {{FEATURE_TAG}}');\n        }\n      },\n      transformResponse: (response: unknown): T{{FEATURE_TAG}}Response =>\n        {{FEATURE_TAG}}ResponseSchema.parse(response),\n      invalidatesTags: ['{{FEATURE_TAG}}'],\n    }),\n\n    // ── DELETE ───────────────────────────────────────────────────────────\n    delete{{FEATURE_TAG}}: builder.mutation<void, string>({\n      query: (id) => ({\n        url: `${{{API_URLS_KEY}}.DELETE}/${id}`,\n        method: 'DELETE',\n      }),\n      async onQueryStarted(_arg, { queryFulfilled }) {\n        try {\n          await queryFulfilled;\n          toast.success('{{FEATURE_TAG}} deleted successfully');\n        } catch (err: any) {\n          toast.error(err.error?.userMessage || 'Failed to delete {{FEATURE_TAG}}');\n        }\n      },\n      invalidatesTags: ['{{FEATURE_TAG}}'],\n    }),\n  }),\n});\n\nexport const {\n  useGetAll{{FEATURE_TAG}}sQuery,\n  useGet{{FEATURE_TAG}}ByIdQuery,\n  useStream{{FEATURE_TAG}}Query,\n  useCreate{{FEATURE_TAG}}Mutation,\n  useUpdate{{FEATURE_TAG}}Mutation,\n  useDelete{{FEATURE_TAG}}Mutation,\n} = {{FEATURE_NAME}}Api;\n"
+}

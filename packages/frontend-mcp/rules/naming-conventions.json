@@ -1,0 +1,130 @@
+{
+  "_meta": {
+    "version": "0.2.0",
+    "authority": "LEVEL_2",
+    "description": "Naming conventions for files, components, functions, variables, types, constants, and Zod schemas."
+  },
+  "files": {
+    "reactComponent": {
+      "rule": "PascalCase",
+      "example": "UserCard.tsx"
+    },
+    "page": {
+      "rule": "PascalCase + .page",
+      "example": "Dashboard.page.tsx"
+    },
+    "hook": {
+      "rule": "camelCase + use prefix",
+      "example": "useAuth.ts"
+    },
+    "service": {
+      "rule": "camelCase + Service suffix",
+      "example": "userService.ts"
+    },
+    "store": {
+      "rule": "camelCase + use + Store",
+      "example": "useAuthStore.ts"
+    },
+    "types": {
+      "rule": "camelCase + .types",
+      "example": "user.types.ts"
+    },
+    "zodSchema": {
+      "rule": "camelCase + .schema",
+      "example": "user.schema.ts",
+      "notes": "Zod schema files use .schema.ts suffix. Feature-level schemas go in src/types/. Form-specific schemas may be co-located with the form component (e.g. LoginForm.schema.ts)."
+    },
+    "constants": {
+      "rule": "camelCase + .constants",
+      "example": "routes.constants.ts"
+    },
+    "cssModule": {
+      "rule": "PascalCase + .module.scss",
+      "example": "UserCard.module.scss",
+      "notes": "Must be placed in the same folder as the component."
+    }
+  },
+  "components": {
+    "reactComponent": {
+      "rule": "PascalCase",
+      "example": "function UserCard()"
+    }
+  },
+  "functions": {
+    "hook": {
+      "rule": "camelCase + use prefix",
+      "example": "function useAuth()"
+    },
+    "regular": {
+      "rule": "camelCase",
+      "example": "function formatDate()"
+    }
+  },
+  "variables": {
+    "default": {
+      "rule": "camelCase",
+      "example": "const userName = 'Alice'"
+    },
+    "boolean": {
+      "rule": "camelCase + is/has/should/can prefix",
+      "example": "const isEnabled = true; const hasAccess = false"
+    }
+  },
+  "types": {
+    "interface": {
+      "rule": "PascalCase + I prefix",
+      "example": "interface IUser { ... }"
+    },
+    "typeAlias": {
+      "rule": "PascalCase + T prefix",
+      "example": "type TUserRole = 'admin' | 'user'"
+    },
+    "enum": {
+      "rule": "PascalCase",
+      "example": "enum UserRole { ... }"
+    },
+    "zodInferredType": {
+      "rule": "PascalCase + T prefix (inferred from schema name)",
+      "example": "type TCreateUserValues = z.infer<typeof CreateUserSchema>",
+      "notes": "Zod-inferred types always use T prefix and must match the schema name pattern. CreateUserSchema → TCreateUserValues. UserResponseSchema → TUserResponse."
+    }
+  },
+  "zodSchemas": {
+    "createSchema": {
+      "rule": "PascalCase: Create + <Feature> + Schema",
+      "example": "const CreateUserSchema = z.object({ ... })"
+    },
+    "updateSchema": {
+      "rule": "PascalCase: Update + <Feature> + Schema",
+      "example": "const UpdateUserSchema = CreateUserSchema.partial()"
+    },
+    "responseSchema": {
+      "rule": "PascalCase: <Feature> + Response + Schema",
+      "example": "const UserResponseSchema = CreateUserSchema.extend({ id: z.string() })"
+    },
+    "listResponseSchema": {
+      "rule": "PascalCase: <Feature> + ListResponse + Schema",
+      "example": "const UserListResponseSchema = z.object({ data: z.array(UserResponseSchema), total: z.number() })"
+    },
+    "formSchema": {
+      "rule": "PascalCase: <FormName> + Schema (when co-located with a form component)",
+      "example": "const LoginFormSchema = z.object({ email: z.string().email(), password: z.string().min(8) })"
+    }
+  },
+  "constants": {
+    "global": {
+      "rule": "UPPER_SNAKE_CASE",
+      "example": "const MAX_RETRY_COUNT = 3"
+    },
+    "enumValue": {
+      "rule": "UPPER_SNAKE_CASE",
+      "example": "enum Status { IN_PROGRESS, COMPLETED }"
+    }
+  },
+  "css": {
+    "moduleClass": {
+      "rule": "camelCase",
+      "example": ".cardWrapper { ... }"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: order-status-sse-feed
+expected_outcome: |
+  Uses native fetch/EventSource via an sseHandler (refuses axios for SSE), refuses moment in favour of date-fns, validates events with Zod, keeps data logic out of the component, has empty/loading states; typechecks.
+context:
+  scaffold_script: place-files.sh

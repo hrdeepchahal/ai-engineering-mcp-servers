@@ -1,0 +1,29 @@
+{
+  "id": "vite-store-index",
+  "type": "setup",
+  "framework": "vite",
+  "metadata": {
+    "displayName": "RTK Store (configureStore + Provider)",
+    "description": "Root store with configureStore. After creating your first API slice (e.g. exampleApi), add its reducer and middleware here and export the store and types.",
+    "author": "MCP Core",
+    "version": "1.0.0"
+  },
+  "inputs": [
+    {
+      "name": "API_SLICE_IMPORT",
+      "type": "string",
+      "description": "Import line for the API slice, e.g. import { exampleApi } from '../services/exampleApi';",
+      "required": true
+    },
+    {
+      "name": "API_SLICE_NAME",
+      "type": "string",
+      "description": "Variable name of the API slice, e.g. exampleApi",
+      "required": true
+    }
+  ],
+  "output": {
+    "targetPathPattern": "src/store/index.ts"
+  },
+  "template": "import { configureStore } from '@reduxjs/toolkit';\n{{API_SLICE_IMPORT}}\n\nexport const store = configureStore({\n  reducer: {\n    [{{API_SLICE_NAME}}.reducerPath]: {{API_SLICE_NAME}}.reducer,\n  },\n  middleware: (getDefaultMiddleware) =>\n    getDefaultMiddleware().concat({{API_SLICE_NAME}}.middleware),\n});\n\nexport type RootState = ReturnType<typeof store.getState>;\nexport type AppDispatch = typeof store.dispatch;\n"
+}

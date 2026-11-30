@@ -1,0 +1,29 @@
+{
+  "id": "next-api-route",
+  "type": "api-route",
+  "framework": "next",
+  "metadata": {
+    "displayName": "Next.js Route Handler",
+    "description": "Next.js App Router Route Handler (replaces pages/api/). Exports named GET and POST handler functions. Always validates request body with Zod. File is always named route.ts.",
+    "author": "MCP Core",
+    "version": "1.0.0"
+  },
+  "inputs": [
+    {
+      "name": "resource",
+      "type": "string",
+      "description": "The kebab-case resource name defining the URL segment (e.g. 'users', 'auth-tokens').",
+      "required": true
+    },
+    {
+      "name": "ResourceType",
+      "type": "string",
+      "description": "The PascalCase TypeScript type name for the resource (e.g. 'User', 'AuthToken').",
+      "required": true
+    }
+  ],
+  "output": {
+    "targetPathPattern": "app/api/{{resource}}/route.ts"
+  },
+  "template": "import { NextRequest, NextResponse } from 'next/server';\nimport { z } from 'zod';\n\nconst create{{ResourceType}}Schema = z.object({\n  // Define request body shape here\n});\n\nexport async function GET(request: NextRequest) {\n  try {\n    // Fetch and return resource list\n    const data: unknown[] = [];\n\n    return NextResponse.json({ data }, { status: 200 });\n  } catch (error) {\n    return NextResponse.json(\n      { error: 'Failed to fetch {{resource}}' },\n      { status: 500 }\n    );\n  }\n}\n\nexport async function POST(request: NextRequest) {\n  try {\n    const body = await request.json();\n    const parsed = create{{ResourceType}}Schema.safeParse(body);\n\n    if (!parsed.success) {\n      return NextResponse.json(\n        { error: 'Invalid request body', details: parsed.error.flatten() },\n        { status: 400 }\n      );\n    }\n\n    // Create resource using parsed.data\n    const created = parsed.data;\n\n    return NextResponse.json({ data: created }, { status: 201 });\n  } catch (error) {\n    return NextResponse.json(\n      { error: 'Failed to create {{resource}}' },\n      { status: 500 }\n    );\n  }\n}\n"
+}

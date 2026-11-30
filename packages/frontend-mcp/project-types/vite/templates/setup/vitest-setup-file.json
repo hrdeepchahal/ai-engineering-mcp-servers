@@ -1,0 +1,16 @@
+{
+  "id": "vite-vitest-setup-file",
+  "type": "setup",
+  "framework": "vite",
+  "metadata": {
+    "displayName": "Vitest test setup file",
+    "description": "Test setup file for Vitest + RTL (e.g. import @testing-library/jest-dom). Create src/test/setup.ts when using vitest-config template.",
+    "author": "MCP Core",
+    "version": "1.0.0"
+  },
+  "inputs": [],
+  "output": {
+    "targetPathPattern": "src/test/setup.ts"
+  },
+  "template": "import '@testing-library/jest-dom';\n"
+}

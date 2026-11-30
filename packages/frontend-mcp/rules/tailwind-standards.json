@@ -1,0 +1,95 @@
+{
+  "_meta": {
+    "version": "1.0.0",
+    "authority": "LEVEL_2",
+    "description": "Tailwind CSS production standards: semantic color systems, standardized animations, dynamic button variants, and utility maintenance patterns."
+  },
+  "colorSystem": {
+    "semanticNaming": {
+      "level": "error",
+      "rule": "Avoid hardcoded color names (e.g. text-blue-500) for core UI elements. Use semantic aliases defined in tailwind.config.js.",
+      "tokens": {
+        "primary": "Main brand color (e.g. primary-500)",
+        "secondary": "Complementary brand color",
+        "accent": "Call-to-action / highlight color",
+        "background": "Primary page background",
+        "surface": "Component backgrounds (cards, modals)",
+        "error": "Validation errors / dangerous actions",
+        "success": "Success states / valid inputs",
+        "warning": "Warning alerts / pending states",
+        "info": "Informational highlights"
+      },
+      "notes": "Semantic colors decouple design intent from specific hex values, enabling easier theme updates (e.g., Dark Mode)."
+    },
+    "darkHoverStates": {
+      "level": "warning",
+      "rule": "Interactive elements MUST have defined hover, focus, and active states that provide clear visual feedback.",
+      "examples": {
+        "good": "bg-primary-600 hover:bg-primary-700 active:bg-primary-800 transition-colors",
+        "bad": "bg-blue-500 (no transitions or state changes)"
+      }
+    }
+  },
+  "animations": {
+    "standardTransitions": {
+      "level": "error",
+      "rule": "All interactive state changes (hover, focus, visibility) MUST use transitions. Avoid abrupt UI jumps.",
+      "defaults": {
+        "duration": "duration-200",
+        "timing": "ease-in-out",
+        "properties": "transition-all OR transition-colors/opacity"
+      }
+    },
+    "loadingAnimations": {
+      "level": "warning",
+      "rule": "Use 'animate-pulse' for skeleton loaders and 'animate-spin' for action-level spinners. Do not create custom animation classes for standard patterns.",
+      "notes": "Consistency in animation speed across the app improves the perception of performance."
+    },
+    "microInteractions": {
+      "level": "info",
+      "rule": "Subtle scale or translate effects are encouraged for primary buttons on hover.",
+      "example": "hover:scale-[1.02] active:scale-[0.98] transition-transform"
+    }
+  },
+  "buttonGraphics": {
+    "variantSystem": {
+      "level": "error",
+      "rule": "Buttons must be styled using a standardized variant system. Inline Tailwind 'wall of text' for buttons is forbidden.",
+      "variants": {
+        "primary": "Solid background with high contrast text (e.g. bg-primary text-white)",
+        "outline": "Transparent background with themed border (e.g. border-2 border-primary text-primary)",
+        "ghost": "No background or border, themed text (e.g. text-primary hover:bg-primary/10)",
+        "danger": "Solid background using the 'error' semantic color"
+      },
+      "notes": "Variants ensure visual hierarchy and consistency across the app."
+    },
+    "sizeScaling": {
+      "level": "warning",
+      "rule": "Use standardized padding and text sizing for buttons: 'sm', 'md', 'lg'.",
+      "example": {
+        "sm": "px-3 py-1.5 text-sm",
+        "md": "px-4 py-2 text-base",
+        "lg": "px-6 py-3 text-lg font-semibold"
+      }
+    }
+  },
+  "utilityBestPractices": {
+    "noApply": {
+      "level": "error",
+      "rule": "Using @apply in CSS files is FORBIDDEN for component styling. Use Tailwind utility classes directly in JSX/TSX.",
+      "exception": "Global baseline resets in globals.css (e.g. html, body) are allowed.",
+      "reason": "@apply breaks the utility-first workflow, makes classes harder to debug, and leads to bloated CSS bundles."
+    },
+    "dynamicClasses": {
+      "level": "error",
+      "rule": "Always use 'clsx' and 'tailwind-merge' for conditional classes or when merging class props.",
+      "example": "twMerge('px-4 py-2 bg-blue-500', className)",
+      "notes": "Prevents class conflicts (e.g., two different background colors applied simultaneously)."
+    },
+    "responsiveDesign": {
+      "level": "error",
+      "rule": "Follow a mobile-first approach. Use responsive prefixes: sm: (640px), md: (768px), lg: (1024px), xl: (1280px).",
+      "notes": "Unprefixed classes apply to mobile by default. Do not use 'max-w-' for primary layout responsiveness; use container patterns."
+    }
+  }
+}

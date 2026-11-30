@@ -1,0 +1,23 @@
+{
+  "id": "next-custom-hook",
+  "type": "hook",
+  "framework": "next",
+  "metadata": {
+    "displayName": "Next.js Custom Hook",
+    "description": "Custom React hook for Next.js Client Components. Hook files do not need 'use client' themselves — the Client Component that calls them does. Lives in hooks/ at project root.",
+    "author": "MCP Core",
+    "version": "1.0.0"
+  },
+  "inputs": [
+    {
+      "name": "HookName",
+      "type": "string",
+      "description": "The camelCase name WITHOUT the 'use' prefix (e.g. 'Auth' → generates 'useAuth').",
+      "required": true
+    }
+  ],
+  "output": {
+    "targetPathPattern": "hooks/use{{HookName}}.ts"
+  },
+  "template": "import { useState, useEffect } from 'react';\n\nexport function use{{HookName}}() {\n  const [data, setData] = useState(null);\n  const [isLoading, setIsLoading] = useState(false);\n  const [error, setError] = useState<Error | null>(null);\n\n  useEffect(() => {\n    // Hook logic here\n    // This runs only on the client side\n  }, []);\n\n  return { data, isLoading, error };\n}\n"
+}

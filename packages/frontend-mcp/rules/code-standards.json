@@ -1,0 +1,291 @@
+{
+  "_meta": {
+    "version": "0.3.0",
+    "authority": "LEVEL_2",
+    "description": "Code patterns, anti-patterns, required practices, TypeScript strictness rules, and production-ready UX/UI standards."
+  },
+  "typescript": {
+    "strictMode": {
+      "level": "error",
+      "rule": "tsconfig.json must always have strict: true. This is absolutely non-negotiable.",
+      "notes": "Reduces runtime errors by enforcing comprehensive type checking."
+    },
+    "requiredTsconfigOptions": {
+      "level": "error",
+      "rule": "compilerOptions must include: noUnusedLocals, noUnusedParameters, noImplicitReturns, noFallthroughCasesInSwitch",
+      "options": ["strict", "noUnusedLocals", "noUnusedParameters", "noImplicitReturns", "noFallthroughCasesInSwitch"],
+      "notes": "Required in addition to strict: true."
+    },
+    "noAny": { 
+      "level": "error",
+      "rule": "The 'any' type is forbidden. Use 'unknown' if the type is truly not known at development time.",
+      "notes": "'any' disables TypeScript entirely for that variable."
+    },
+    "noTsIgnore": {
+      "level": "error",
+      "rule": "// @ts-ignore is forbidden. Fix the underlying type error.",
+      "notes": "Hides valid errors that can cause runtime crashes."
+    },
+    "noTsExpectError": {
+      "level": "warning",
+      "rule": "// @ts-expect-error is forbidden except in dedicated test files with an explanation.",
+      "notes": "Only acceptable when actively testing negative type logic."
+    },
+    "doubleCasting": {
+      "level": "error",
+      "rule": "'as unknown as X' is forbidden.",
+      "notes": "Double casting indicates a fatal flaw in the type design or API response contract."
+    },
+    "typeArguments": {
+      "level": "error",
+      "rule": "All function arguments must be explicitly typed.",
+      "notes": "Implicit 'any' arguments lead to unmaintainable code."
+    },
+    "typeResponses": {
+      "level": "error",
+      "rule": "All API responses must have an explicit interface or Zod-inferred type alias mapping.",
+      "notes": "Without an API response contract, the UI layer cannot safely extract variables. Use z.infer<typeof Schema> for types derived from Zod schemas."
+    }
+  },
+  "zodValidation": {
+    "zodInForms": {
+      "level": "error",
+      "rule": "All form components MUST use a Zod schema for validation. No inline validation logic (regex checks, if-else chains) is allowed inside form components. The Zod schema must be defined in a co-located .schema.ts file or in src/types/<feature>.schema.ts.",
+      "notes": "Zod schemas provide type inference, consistent error messages, and can be shared between client and server."
+    },
+    "zodInApi": {
+      "level": "error",
+      "rule": "All RTK Query mutations MUST validate request data with Zod Schema.parse() or Schema.safeParse() before sending to the API. The same Zod schema used for form validation must be used for API request validation.",
+      "notes": "Ensures client-side and server-side validation are always consistent. If the form allows it, the API must accept it — and vice versa."
+    },
+    "zodResponseValidation": {
+      "level": "warning",
+      "rule": "RTK Query transformResponse SHOULD validate API responses with Zod Schema.parse() to catch unexpected response shapes at runtime.",
+      "notes": "Defense in depth — catches backend API contract changes early instead of at the UI rendering layer."
+    },
+    "sharedSchemas": {
+      "level": "error",
+      "rule": "Zod schemas MUST be defined in a shared file and imported by both form components and API slices. Never duplicate validation logic between the form and the API layer. One schema = one source of truth.",
+      "notes": "Schema files go in src/types/<feature>.schema.ts (for feature-level schemas) or co-located as <FormName>.schema.ts (for form-specific schemas)."
+    },
+    "noInlineValidation": {
+      "level": "error",
+      "rule": "Manual validation logic (regex checks, if-else chains, custom validate functions) inside form components is forbidden. All validation must be expressed as Zod schema rules with clear error messages.",
+      "notes": "Inline validation creates duplicate validation logic that drifts out of sync with API validation."
+    },
+    "zodErrorMessages": {
+      "level": "error",
+      "rule": "All Zod schema field validations MUST include clear, human-readable, user-facing error messages. Technical validation syntax must NEVER be shown to users. Support both explicit (required_error/invalid_type_error) and concise (error: '...') shorthands. Every validation rule must have a custom message.",
+      "examples": {
+        "bad": "z.string().min(1)",
+        "v3": "z.string({ required_error: 'Email is required' }).min(1, 'Email is required')",
+        "v4": "z.string({ error: 'Email is required' }).email('Please enter a valid email address')",
+        "concise": "z.string().min(5, { error: 'Too short!' })"
+      },
+      "notes": "Default Zod error messages are technical and unhelpful. Every validation rule must have a custom message that guides the user to a resolution. Use the concise { error: '...' } shorthand where supported for cleaner code."
+    },
+    "zodTypeInference": {
+      "level": "error",
+      "rule": "Form value types and API request/response types MUST be inferred from Zod schemas using z.infer<typeof Schema>. Never manually define TypeScript interfaces that duplicate Zod schema structure.",
+      "notes": "Manual types drift out of sync with schemas. z.infer ensures types and runtime validation are always aligned."
+    }
+  },
+  "components": {
+    "functionComponents": {
+      "level": "error",
+      "rule": "Prefer function components. Class components are forbidden in new code.",
+      "notes": "Hooks only operate inside function components."
+    },
+    "hookExtraction": {
+      "level": "warning",
+      "rule": "Extract component logic exceeding 10 lines into a custom hook.",
+      "notes": "Keeps the component focused on UI rendering."
+    },
+    "propsDefinition": {
+      "level": "error",
+      "rule": "Component props must always have a defined interface/type.",
+      "notes": "Using 'any' or omitting prop types disables IntelliSense and leads to bugs."
+    }
+  },
+  "loadingStates": {
+    "skeletonVisibility": {
+      "level": "error",
+      "rule": "Skeleton loaders MUST remain visible until the API response is fully received and the data is ready to be rendered.",
+      "notes": "Prevents layout shift and flashing content."
+    },
+    "buttonLoadingState": {
+      "level": "error",
+      "rule": "Buttons triggerring async actions MUST show a loading state (spinner or text change) and be disabled while the API call is in progress.",
+      "notes": "Prevents duplicate submissions and provides immediate feedback to the user."
+    },
+    "consistentFeedback": {
+      "level": "warning",
+      "rule": "Use consistent loading patterns: Skeletons for initial page loads (with stagger effect), small spinners within buttons for actions, and disabled states for interactive elements during transit.",
+      "notes": "Consistency in UI/UX reduces cognitive load."
+    }
+  },
+  "fullStackIntegration": {
+    "contractFirst": {
+      "level": "error",
+      "rule": "Before generating API-connected components, the AI MUST fetch and parse the Backend Swagger/OpenAPI specification. The frontend structure must match the backend contract exactly (field naming, nested objects).",
+      "notes": "Ensures that the frontend and backend are always in sync without manual field mapping."
+    },
+    "sharedValidation": {
+      "level": "error",
+      "rule": "Frontend Zod validation messages MUST match the backend Zod messages. If the backend schema is provided, the frontend schema MUST be a direct translation of it.",
+      "notes": "Prevents the user from seeing different error messages for the same field between client and server."
+    },
+    "productionReadyUI": {
+      "level": "error",
+      "rule": "All interactive components must adhere to the checklist: Skeletons (fetch), isLoading (button), disabled (submit), Toast (feedback), and EmptyStates (no data).",
+      "notes": "This is non-negotiable for production-grade feature generation."
+    }
+  },
+  "imports": {
+    "ordering": {
+      "level": "warning",
+      "rule": "External libs first, internal modules second, relative modules last.",
+      "notes": "Standardizes visual parseability for developers."
+    }
+  },
+  "errorHandling": {
+    "asyncCatch": {
+      "level": "error",
+      "rule": "Async functions must have a try/catch block or an explicit .catch() handler.",
+      "notes": "Unhandled promises crash the runtime environment."
+    },
+    "noSilentCatch": {
+      "level": "error",
+      "rule": "Never silence errors with an empty catch block.",
+      "notes": "If an error is truly benign, log it with a comment explaining why."
+    },
+    "formSubmitErrorHandling": {
+      "level": "error",
+      "rule": "Form onSubmit handlers MUST catch errors and display user-friendly feedback. Technical API errors (e.g. 500 Internal Server Error) must be mapped to helpful messages like 'The server is temporarily unavailable. Please try again later.'",
+      "notes": "Never let a form submission fail silently or leak technical details. Map technical errors to user-centric instructions."
+    },
+    "centralizedNotifications": {
+      "level": "error",
+      "rule": "Global or cross-cutting errors (e.g. 401 Unauthorized, Network Failure) MUST be displayed via a centralized notification/toast service (e.g. Sonner).",
+      "notes": "Ensures that users are always aware of background failures."
+    }
+  },
+  "apiErrorHandling": {
+    "statusSpecificLogic": {
+      "level": "error",
+      "rule": "API clients must handle specific HTTP statuses: 401 (redirect to login), 403 (forbidden message), 400 (display validation errors), and 500 (generic error with retry).",
+      "notes": "Providing context-aware error handling improves user trust."
+    },
+    "userFriendlyMapping": {
+      "level": "error",
+      "rule": "All raw API error messages must be intercepted and mapped to user-friendly alternatives before reaching the UI layer.",
+      "examples": {
+        "bad": "'Internal Server Error'",
+        "good": "'Oops! Something went wrong on our end. We are looking into it.'"
+      }
+    }
+  },
+  "emptyStates": {
+    "requiredEmptyStates": {
+      "level": "warning",
+      "rule": "Components that display data from an API MUST implement an 'Empty State' UI when no records are returned.",
+      "notes": "Blank screens look like bugs; empty states look like software."
+    },
+    "retryOptions": {
+      "level": "error",
+      "rule": "Every error boundary or error state UI MUST include a 'Retry' or 'Refresh' button.",
+      "notes": "Gives the user a path forward when things fail."
+    }
+  },
+  "logging": {
+    "structuredLogging": {
+      "level": "error",
+      "rule": "Use a centralized logger for debugging. Do not leak sensitive or overly technical logs to the browser console in production.",
+      "notes": "Protects internal architecture details while aiding developers."
+    }
+  },
+  "comments": {
+    "noCommentedCode": {
+      "level": "error",
+      "rule": "Do not commit commented-out code.",
+      "notes": "If code is not needed, delete it. It lives safely inside git history."
+    },
+    "useJsDoc": {
+      "level": "warning",
+      "rule": "Use JSDoc comments for exported functions and complex logic.",
+      "notes": "Enables rich IDE tooltips and structured auto-documentation."
+    }
+  },
+  "dataFetching": {
+    "noInlineFetch": {
+      "level": "error",
+      "rule": "Never call fetch() or axios() directly inside a UI component.",
+      "notes": "Direct requests break separation of concerns and cannot be easily mocked or cached."
+    },
+    "useServices": {
+      "level": "error",
+      "rule": "All API calls go through src/services/ built as RTK slices (or generic hooks if Redux is removed).",
+      "notes": "Centralizes caching, error handling, and authorization interceptors."
+    },
+    "centralizedUrls": {
+      "level": "error",
+      "rule": "All API URLs must be defined in src/services/apiUrls.ts only.",
+      "notes": "Hardcoded URL strings inside components or hooks are forbidden."
+    }
+  },
+  "forbiddenPatterns": {
+    "magicNumbers": {
+      "level": "warning",
+      "rule": "No magic numbers or strings. Extract to named constants.",
+      "notes": "Improves readability and makes global updates to values trivial."
+    },
+    "consoleLog": {
+      "level": "error",
+      "rule": "No console.log in production code.",
+      "notes": "Use structured logging or a logger service instead."
+    },
+    "deepNesting": {
+      "level": "warning",
+      "rule": "Prefer early returns over deeply nested logical branch conditionals.",
+      "notes": "Improves readability and minimizes cognitive cyclomatic complexity."
+    },
+    "inlineFormValidation": {
+      "level": "error",
+      "rule": "Inline validation logic (regex, if-else, custom validate functions) inside form components is forbidden. Use Zod schemas exclusively.",
+      "notes": "Inline validation creates untestable, duplicated logic that drifts from API validation."
+    },
+    "untypedMutation": {
+      "level": "error",
+      "rule": "RTK Query mutations with 'unknown' or 'any' type parameters are forbidden. All mutation input/output types must be inferred from Zod schemas.",
+      "notes": "Untyped mutations bypass compile-time safety and Zod validation."
+    }
+  },
+  "zodSync": {
+    "_description": "Zod-Sync Bridge — full-stack schema synchronization. Backend Zod DTOs are the single source of truth for all validation on both frontend and backend.",
+    "noManualFrontendValidation": {
+      "level": "error",
+      "rule": "Frontend validation schemas MUST NOT be written manually. Always import from shared/generated/zod-schemas.ts which is auto-generated from the backend Swagger.",
+      "notes": "Manual schemas create duplication and drift from backend rules over time."
+    },
+    "zodResolverRequired": {
+      "level": "error",
+      "rule": "All React Hook Form instances MUST use zodResolver from @hookform/resolvers/zod. No other resolver (yup, valibot, manual) is allowed.",
+      "notes": "zodResolver ties form validation directly to the backend-derived Zod schema."
+    },
+    "inferredTypesOnly": {
+      "level": "error",
+      "rule": "TypeScript types for form values and API payloads MUST use z.infer<typeof Schema>. Never write interface or type declarations manually for DTO shapes.",
+      "notes": "z.infer ensures type safety is always in sync with the Zod schema."
+    },
+    "syncBeforeFrontend": {
+      "level": "error",
+      "rule": "Run 'npm run sync-schemas' after every backend DTO change BEFORE touching any frontend form or API call.",
+      "notes": "Stale generated schemas cause silent type mismatches at runtime."
+    },
+    "sharedFolderImportOnly": {
+      "level": "error",
+      "rule": "Form schemas must be imported from 'shared/generated/zod-schemas' only. Importing from backend src/ or writing local schema files is forbidden.",
+      "notes": "Direct backend imports would couple frontend build to backend source."
+    }
+  }
+}

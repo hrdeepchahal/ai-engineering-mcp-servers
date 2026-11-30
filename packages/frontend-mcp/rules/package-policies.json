@@ -1,0 +1,189 @@
+{
+  "_meta": {
+    "version": "0.3.0",
+    "authority": "level-2",
+    "description": "Package conflict modes and preferred library policies. Level 2 = policy-based, only enforced if the package is listed here. Unknown packages = follow user freely.",
+    "updatedAt": "2026-04-01",
+    "week": "Updated: Zod validation now strict (mandatory), zod-formik-adapter added.",
+    "conflictModes": {
+      "strict": "Refuse to use the non-standard package. Block and explain why.",
+      "warn": "Use MCP-preferred package for new code. Notify user of the conflict.",
+      "adaptive": "Detect what is already in the project and follow it without comment.",
+      "ask": "Pause and ask the user before proceeding. Act based on user answer."
+    }
+  },
+
+  "unknownPackageRule": "follow-user-freely",
+  "unknownPackageRuleNote": "If a package or tool is NOT listed in the categories below, the AI must not interfere. Follow the user's choice freely. No warning, no question, no conflict — just execute.",
+
+  "categories": {
+    "stateManagement": {
+      "preferred": "@reduxjs/toolkit",
+      "conflictMode": "warn",
+      "alternatives": [],
+      "forbidden": [
+        {
+          "package": "zustand+redux-mixed",
+          "blockMessage": "Mixing Zustand and Redux creates two state systems in one app — this is an anti-pattern. Choose one: RTK (Redux + RTK Query) OR Zustand + React Query."
+        }
+      ],
+      "notes": "Redux Toolkit is the preferred standard. Zustand is acceptable but lower priority — use for simpler apps or when the team prefers it. Never mix Zustand and Redux in one app."
+    },
+
+    "httpClient": {
+      "preferred": "axios (REST) / native fetch (SSE)",
+      "conflictMode": "strict",
+      "alternatives": [],
+      "forbidden": [
+        {
+          "package": "axios-for-sse",
+          "blockMessage": "Axios buffers the full response body and cannot handle streaming. Use native fetch() or EventSource for SSE endpoints."
+        }
+      ],
+      "splitRule": {
+        "REST_API": { "required": "axios", "mode": "strict" },
+        "SSE_streams": {
+          "required": "native fetch or EventSource",
+          "mode": "strict"
+        },
+        "WebSocket": { "required": "native WebSocket", "mode": "strict" }
+      },
+      "notes": "This is a hard split rule. Axios for REST calls. Native fetch/EventSource for SSE. No exceptions."
+    },
+
+    "css": {
+      "preferred": "tailwindcss",
+      "conflictMode": "ask",
+      "askMessage": "Your project uses a different CSS approach. The MCP standard is Tailwind CSS. Should I use Tailwind for this component? (yes / no)",
+      "alternatives": ["sass/scss"],
+      "forbidden": [],
+      "notes": "Always check Tailwind version in package.json before generating Tailwind code. v2/v3/v4 have different config and class syntax."
+    },
+
+    "dataFetching": {
+      "preferred": "@reduxjs/toolkit (RTK Query)",
+      "conflictMode": "strict",
+      "alternatives": [],
+      "forbidden": [
+        {
+          "package": "@tanstack/react-query + redux-toolkit mixed",
+          "blockMessage": "Do not mix RTK Query with React Query. If using RTK Query, all API calls must go through RTK slices. If using React Query, remove RTK Query dependency."
+        }
+      ],
+      "notes": "RTK Query is built into Redux Toolkit. No separate data-fetching lib is needed."
+    },
+
+    "formManagement": {
+      "preferred": "formik",
+      "conflictMode": "warn",
+      "preferredPattern": "useFormik hook (not <Formik> component wrapper)",
+      "alternatives": ["react-hook-form"],
+      "forbidden": [],
+      "requiredCompanions": ["zod", "zod-formik-adapter"],
+      "notes": "Formik with useFormik hook is the preferred pattern. react-hook-form is an acceptable alternative. Every form MUST use Zod for validation via zod-formik-adapter — no exceptions. If project already uses either form library, follow the project (adaptive within warn), but Zod validation is still mandatory."
+    },
+
+    "validation": {
+      "preferred": "zod",
+      "conflictMode": "strict",
+      "alternatives": [],
+      "forbidden": [
+        {
+          "package": "yup",
+          "blockMessage": "Yup is no longer an acceptable alternative. Zod is the mandatory validation library for all new code. Zod provides TypeScript-first type inference via z.infer, which ensures form types and API types are always in sync. Migrate existing Yup schemas to Zod."
+        },
+        {
+          "package": "joi",
+          "blockMessage": "Joi is a server-side validation library not suitable for frontend use. Use Zod for all client-side and shared validation."
+        }
+      ],
+      "notes": "Zod is MANDATORY for all validation in new code. It serves as the single source of truth: the same Zod schema validates form input (via zod-formik-adapter), validates API request data (via Schema.parse() in RTK mutations), and validates API responses (via Schema.parse() in transformResponse). Types are always inferred with z.infer — never manually duplicated."
+    },
+
+    "dateHandling": {
+      "preferred": "date-fns",
+      "conflictMode": "warn",
+      "alternatives": ["dayjs"],
+      "forbidden": [
+        {
+          "package": "moment",
+          "blockMessage": "moment.js is officially deprecated (2020), weighs ~300KB, is not tree-shakeable, and has a mutable API that causes subtle React state bugs. Use date-fns instead."
+        }
+      ],
+      "notes": "moment.js is forbidden — always block it and explain why. date-fns is tree-shakeable and TS-first."
+    },
+
+    "notifications": {
+      "preferred": "sonner",
+      "conflictMode": "ask",
+      "askMessage": "Your project uses a different toast/notification library. The MCP standard is Sonner. Should I use Sonner instead? (yes / no)",
+      "alternatives": ["react-hot-toast"],
+      "forbidden": [],
+      "notes": "If user says no, follow the project's existing toast library (adaptive fallback)."
+    },
+
+    "icons": {
+      "preferred": "lucide-react",
+      "conflictMode": "warn",
+      "alternatives": ["react-icons"],
+      "forbidden": [],
+      "notes": "lucide-react is lightweight and tree-shakeable. If project already uses another icon lib, warn but continue."
+    },
+
+    "linting": {
+      "preferred": "eslint + prettier",
+      "conflictMode": "warn",
+      "alternatives": [],
+      "forbidden": [
+        {
+          "package": "tslint",
+          "blockMessage": "tslint is officially deprecated. Use eslint with @typescript-eslint instead."
+        }
+      ],
+      "notes": "tslint is forbidden — deprecated since 2019."
+    },
+
+    "routing": {
+      "preferred": "react-router-dom",
+      "conflictMode": "adaptive",
+      "alternatives": ["@tanstack/react-router"],
+      "forbidden": [],
+      "notes": "react-router-dom is standard. TanStack Router is acceptable. Follow project's existing choice."
+    },
+    "uiComponentLibrary": {
+      "preferred": "custom",
+      "conflictMode": "adaptive",
+      "alternatives": ["@mui/material", "antd", "chakra-ui", "radix-ui"],
+      "forbidden": [],
+      "notes": "No strict preference. Use what the project already uses."
+    },
+    "animation": {
+      "preferred": "framer-motion",
+      "conflictMode": "adaptive",
+      "alternatives": ["react-spring", "@react-spring/web"],
+      "forbidden": [],
+      "notes": "Follow project's existing animation library."
+    },
+    "charts": {
+      "preferred": "recharts",
+      "conflictMode": "adaptive",
+      "alternatives": ["victory", "chart.js", "visx"],
+      "forbidden": [],
+      "notes": "Follow project's existing charting library."
+    },
+    "testing": {
+      "preferred": "vitest + @testing-library/react",
+      "conflictMode": "adaptive",
+      "alternatives": ["jest", "react-testing-library"],
+      "forbidden": [],
+      "notes": "Follow project's existing test setup. Vitest + RTL preferred for new projects."
+    },
+    "packageManager": {
+      "preferred": "npm",
+      "conflictMode": "adaptive",
+      "alternatives": ["pnpm", "yarn"],
+      "forbidden": [],
+      "notes": "Never mix package managers in one project. Follow existing lockfile."
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "_meta": {
+    "version": "0.2.0",
+    "framework": "next",
+    "description": "Scaffold steps for creating a new Next.js app with full MCP stack. Use when the user says 'create next app' or 'create a Next.js app' in an empty folder."
+  },
+  "steps": [
+    {
+      "order": 1,
+      "title": "Create Next.js app",
+      "command": "npx create-next-app@latest . --typescript --eslint --tailwind --app --src-dir=false --import-alias=\"@/*\"",
+      "description": "Run in the current (empty) directory. Use '.' to create the app in the current folder. Flags enable TypeScript, ESLint, Tailwind, and App Router. Adjust flags if the user prefers different options."
+    },
+    {
+      "order": 2,
+      "title": "Install base dependencies",
+      "command": "npm install",
+      "description": "Install dependencies from the generated package.json (create-next-app usually runs install; run again if needed)."
+    },
+    {
+      "order": 3,
+      "title": "Apply MCP folder structure",
+      "command": null,
+      "description": "Create every path listed in the scaffold payload's requiredFolders array (e.g. app, public, components, lib, hooks, types, styles, utils, constants, store). Create any missing directories. Follow rules.architecture for Next (app/, app/layout.tsx, app/page.tsx, app/api/)."
+    },
+    {
+      "order": 4,
+      "title": "Install MCP preferred packages",
+      "command": null,
+      "description": "Use the scaffold payload's requiredPackages: run 'npm install <dependencies>' and 'npm install -D <devDependencies>'. This installs RTK, axios, formik, zod, date-fns, sonner, lucide-react (deps) and vitest, @testing-library/react, @testing-library/jest-dom, jsdom (devDeps). Next already includes Tailwind when created with --tailwind."
+    },
+    {
+      "order": 5,
+      "title": "Env setup",
+      "command": null,
+      "description": "Add .env.example with NEXT_PUBLIC_API_URL (or similar). Document that client-side env vars must use NEXT_PUBLIC_ prefix. Create a small app config that reads process.env.NEXT_PUBLIC_*. Use the MCP env-setup template if available."
+    },
+    {
+      "order": 6,
+      "title": "Tailwind verify",
+      "command": null,
+      "description": "Next created with --tailwind already has tailwind.config and PostCSS. Ensure app/globals.css has Tailwind directives. Add a test class to app/page.tsx and run 'npm run dev' to verify Tailwind applies."
+    },
+    {
+      "order": 7,
+      "title": "Axios + RTK + dummy API reference",
+      "command": null,
+      "description": "Scaffold using MCP templates: (1) axiosBaseQuery, (2) apiUrls with a dummy endpoint, (3) one feature API slice calling the dummy endpoint, (4) store with configureStore and Provider. For Next, wrap the root layout (app/layout.tsx) with the Redux Provider. Prefer placing services/store under a shared location (e.g. lib/ or src/ if using src-dir) per Next + MCP conventions."
+    },
+    {
+      "order": 8,
+      "title": "Toasts (Sonner)",
+      "command": null,
+      "description": "Add <Toaster /> from 'sonner' to the root layout (app/layout.tsx). Optionally add one example of triggering a toast."
+    },
+    {
+      "order": 9,
+      "title": "Testing (Vitest + RTL) and verify",
+      "command": null,
+      "description": "Add vitest.config.ts and test setup. Write one smoke test (e.g. home page or a component). Run 'npm run test' to verify tests run."
+    }
+  ]
+}

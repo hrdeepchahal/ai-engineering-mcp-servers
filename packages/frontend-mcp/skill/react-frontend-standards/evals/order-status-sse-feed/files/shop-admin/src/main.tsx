@@ -1,0 +1,20 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { Provider } from 'react-redux';
+import { Toaster } from 'sonner';
+
+import App from './App';
+import { store } from '@/store';
+import '@/styles/globals.css';
+
+const rootElement = document.getElementById('root');
+if (!rootElement) throw new Error('Root element #root not found');
+
+createRoot(rootElement).render(
+  <StrictMode>
+    <Provider store={store}>
+      <App />
+      <Toaster position="top-right" richColors />
+    </Provider>
+  </StrictMode>,
+);

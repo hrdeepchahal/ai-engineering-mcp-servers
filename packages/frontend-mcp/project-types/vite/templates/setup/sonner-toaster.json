@@ -1,0 +1,16 @@
+{
+  "id": "vite-sonner-toaster",
+  "type": "setup",
+  "framework": "vite",
+  "metadata": {
+    "displayName": "Sonner Toaster",
+    "description": "Add Sonner Toaster to the app root. Render this component once in App.tsx or main.tsx wrapper so toasts work globally.",
+    "author": "MCP Core",
+    "version": "1.0.0"
+  },
+  "inputs": [],
+  "output": {
+    "targetPathPattern": "src/components/providers/ToasterProvider.tsx"
+  },
+  "template": "import { Toaster } from 'sonner';\n\nexport default function ToasterProvider() {\n  return <Toaster position=\"top-right\" richColors />;\n}\n"
+}

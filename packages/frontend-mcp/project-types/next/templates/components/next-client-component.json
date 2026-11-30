@@ -1,0 +1,33 @@
+{
+  "id": "next-client-component",
+  "type": "component",
+  "framework": "next",
+  "metadata": {
+    "displayName": "Next.js Client Component",
+    "description": "Next.js Client Component with 'use client' directive. Supports React hooks, browser APIs, and event handlers. Use only when interactivity is required — prefer Server Components by default.",
+    "author": "MCP Core",
+    "version": "1.0.0"
+  },
+  "inputs": [
+    {
+      "name": "ComponentName",
+      "type": "string",
+      "description": "The PascalCase name of the component.",
+      "required": true
+    }
+  ],
+  "output": {
+    "targetPathPattern": "components/{{ComponentName}}/{{ComponentName}}.tsx",
+    "coLocatedFiles": [
+      {
+        "extension": ".module.scss",
+        "template": ".container {\n  // Component-specific styles for {{ComponentName}}\n}\n"
+      },
+      {
+        "extension": "index.ts",
+        "template": "export { default } from './{{ComponentName}}';\nexport * from './{{ComponentName}}';\n"
+      }
+    ]
+  },
+  "template": "'use client';\n\nimport { useState } from 'react';\nimport styles from './{{ComponentName}}.module.scss';\n\nexport interface {{ComponentName}}Props {\n  // Define props here\n}\n\nexport default function {{ComponentName}}({}: {{ComponentName}}Props) {\n  // Client Component: can use hooks, browser APIs, and event handlers\n  // Cannot be async at the component level\n\n  const [state, setState] = useState(null);\n\n  return (\n    <div className={styles.container}>\n      <h1>{{ComponentName}}</h1>\n    </div>\n  );\n}\n"
+}

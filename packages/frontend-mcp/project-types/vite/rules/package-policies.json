@@ -1,0 +1,47 @@
+{
+  "_meta": {
+    "version": "0.1.0",
+    "authority": "level-2",
+    "description": "Vite-specific package policy overrides. Merged on top of global package-policies.json. Only categories listed here are overridden — all others inherit global policy.",
+    "updatedAt": "2026-02-25",
+    "framework": "vite"
+  },
+
+  "categories": {
+    "testing": {
+      "preferred": "vitest",
+      "conflictMode": "warn",
+      "alternatives": [],
+      "forbidden": [
+        {
+          "package": "jest",
+          "blockMessage": "Jest requires additional Babel/transform config to work with Vite and is not the native choice. Use Vitest — it shares the same Vite config and supports ESM natively without extra setup."
+        }
+      ],
+      "notes": "Vitest is the native test runner for Vite projects. It reuses vite.config.ts, supports import.meta.env, and has a Jest-compatible API making migration easy."
+    },
+    "buildTool": {
+      "preferred": "vite",
+      "conflictMode": "strict",
+      "alternatives": [],
+      "forbidden": [
+        {
+          "package": "react-scripts",
+          "blockMessage": "react-scripts is Create React App's build tool and is incompatible with Vite projects. The project already uses Vite — do not add CRA tooling."
+        },
+        {
+          "package": "webpack",
+          "blockMessage": "Do not add webpack to a Vite project. Vite is already the build tool. Adding webpack creates a conflicting dual-build setup."
+        }
+      ],
+      "notes": "Vite is the build tool. Never add webpack, rollup manually, or CRA tooling alongside it."
+    },
+    "envValidation": {
+      "preferred": "vite-plugin-env-compatible or zod (manual)",
+      "conflictMode": "adaptive",
+      "alternatives": ["@t3-oss/env-core"],
+      "forbidden": [],
+      "notes": "Validate VITE_ env vars at startup using Zod or a validation plugin. Never trust raw import.meta.env values without type-checking."
+    }
+  }
+}

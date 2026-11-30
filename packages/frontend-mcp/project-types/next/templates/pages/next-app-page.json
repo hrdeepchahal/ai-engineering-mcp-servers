@@ -1,0 +1,29 @@
+{
+  "id": "next-app-page",
+  "type": "page",
+  "framework": "next",
+  "metadata": {
+    "displayName": "Next.js App Router Page",
+    "description": "Standard Next.js App Router page component. Server Component by default. Includes generateMetadata for SEO. File always named page.tsx inside the route segment folder.",
+    "author": "MCP Core",
+    "version": "1.0.0"
+  },
+  "inputs": [
+    {
+      "name": "PageName",
+      "type": "string",
+      "description": "The PascalCase display name of the page (e.g. 'Dashboard', 'UserProfile').",
+      "required": true
+    },
+    {
+      "name": "routeName",
+      "type": "string",
+      "description": "The kebab-case URL segment name (e.g. 'dashboard', 'user-profile').",
+      "required": true
+    }
+  ],
+  "output": {
+    "targetPathPattern": "app/{{routeName}}/page.tsx"
+  },
+  "template": "import type { Metadata } from 'next';\n\nexport const metadata: Metadata = {\n  title: '{{PageName}}',\n  description: '{{PageName}} page',\n};\n\nexport default async function {{PageName}}Page() {\n  // Server Component: fetch data directly here\n  // const data = await fetchSomeData();\n\n  return (\n    <main>\n      <h1>{{PageName}}</h1>\n    </main>\n  );\n}\n"
+}

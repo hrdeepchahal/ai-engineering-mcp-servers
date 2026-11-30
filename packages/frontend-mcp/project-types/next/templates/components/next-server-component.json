@@ -1,0 +1,33 @@
+{
+  "id": "next-server-component",
+  "type": "component",
+  "framework": "next",
+  "metadata": {
+    "displayName": "Next.js Server Component",
+    "description": "Pure Next.js Server Component. No 'use client' directive. Supports async/await directly. Cannot use hooks, browser APIs, or event handlers. Default component type in Next.js App Router.",
+    "author": "MCP Core",
+    "version": "1.0.0"
+  },
+  "inputs": [
+    {
+      "name": "ComponentName",
+      "type": "string",
+      "description": "The PascalCase name of the component.",
+      "required": true
+    }
+  ],
+  "output": {
+    "targetPathPattern": "components/{{ComponentName}}/{{ComponentName}}.tsx",
+    "coLocatedFiles": [
+      {
+        "extension": ".module.scss",
+        "template": ".container {\n  // Component-specific styles for {{ComponentName}}\n}\n"
+      },
+      {
+        "extension": "index.ts",
+        "template": "export { default } from './{{ComponentName}}';\nexport * from './{{ComponentName}}';\n"
+      }
+    ]
+  },
+  "template": "import styles from './{{ComponentName}}.module.scss';\n\nexport interface {{ComponentName}}Props {\n  // Define props here\n}\n\nexport default async function {{ComponentName}}({}: {{ComponentName}}Props) {\n  // Server Component: can use async/await, access DB, read env vars\n  // Cannot use hooks (useState, useEffect) or browser APIs\n\n  return (\n    <div className={styles.container}>\n      <h1>{{ComponentName}}</h1>\n    </div>\n  );\n}\n"
+}

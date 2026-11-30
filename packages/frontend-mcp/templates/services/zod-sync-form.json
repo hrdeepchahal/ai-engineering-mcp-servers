@@ -1,0 +1,35 @@
+{
+  "id": "zod-sync-form",
+  "type": "component",
+  "framework": "react",
+  "metadata": {
+    "displayName": "Zod-Sync React Hook Form (Auto-Synced Validation)",
+    "description": "React Hook Form component using zodResolver with schemas imported from shared/generated/zod-schemas.ts (auto-generated from the NestJS backend Swagger). RULE: NEVER write frontend validation manually — always import from shared/generated. Types are derived with z.infer — never write manual interfaces for API payloads.",
+    "author": "MCP Core",
+    "version": "1.0.0"
+  },
+  "inputs": [
+    {
+      "name": "FEATURE_NAME",
+      "type": "string",
+      "description": "camelCase feature name (e.g. user, product, order)",
+      "required": true
+    },
+    {
+      "name": "FEATURE_TAG",
+      "type": "string",
+      "description": "PascalCase feature name (e.g. User, Product, Order)",
+      "required": true
+    },
+    {
+      "name": "SCHEMA_NAME",
+      "type": "string",
+      "description": "Exact Zod schema name from shared/generated/zod-schemas.ts (e.g. CreateUserSchema)",
+      "required": true
+    }
+  ],
+  "output": {
+    "targetPathPattern": "src/components/{{FEATURE_NAME}}/Create{{FEATURE_TAG}}Form.tsx"
+  },
+  "template": "// IMPORTANT: Do NOT import from a manually-written schema file.\n// This form uses the auto-generated schema from the NestJS backend.\n// To update validation rules: change the backend Zod DTO → run `npm run sync-schemas`\nimport { useForm } from 'react-hook-form';\nimport { zodResolver } from '@hookform/resolvers/zod';\nimport { z } from 'zod';\nimport { {{SCHEMA_NAME}} } from '../../shared/generated/zod-schemas';\n\n// Type derived from Zod — NEVER write this manually\ntype {{FEATURE_TAG}}FormValues = z.infer<typeof {{SCHEMA_NAME}}>;\n\nexport function Create{{FEATURE_TAG}}Form() {\n  const {\n    register,\n    handleSubmit,\n    formState: { errors, isSubmitting },\n    reset,\n  } = useForm<{{FEATURE_TAG}}FormValues>({\n    resolver: zodResolver({{SCHEMA_NAME}}),\n  });\n\n  const onSubmit = async (data: {{FEATURE_TAG}}FormValues) => {\n    // data is fully typed and validated — matches the backend contract exactly\n    console.log('Validated data:', data);\n    // TODO: dispatch API call here\n    reset();\n  };\n\n  return (\n    <form onSubmit={handleSubmit(onSubmit)} noValidate>\n      {/* Example field — customize based on your schema fields */}\n      <div>\n        <label htmlFor=\"name\">Name</label>\n        <input id=\"name\" {...register('name')} />\n        {errors.name && (\n          <span role=\"alert\">{errors.name.message}</span>\n        )}\n      </div>\n\n      <div>\n        <label htmlFor=\"email\">Email</label>\n        <input id=\"email\" type=\"email\" {...register('email')} />\n        {errors.email && (\n          <span role=\"alert\">{errors.email.message}</span>\n        )}\n      </div>\n\n      <button type=\"submit\" disabled={isSubmitting}>\n        {isSubmitting ? 'Saving...' : 'Create {{FEATURE_TAG}}'}\n      </button>\n    </form>\n  );\n}\n"
+}

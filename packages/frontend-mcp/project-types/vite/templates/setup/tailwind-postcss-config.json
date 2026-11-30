@@ -1,0 +1,22 @@
+{
+  "id": "vite-tailwind-postcss-config",
+  "type": "setup",
+  "framework": "vite",
+  "metadata": {
+    "displayName": "Tailwind + PostCSS config",
+    "description": "Tailwind and PostCSS config for Vite. Add Tailwind directives to your main CSS (e.g. @tailwind base; @tailwind components; @tailwind utilities;) and ensure content paths include your source files.",
+    "author": "MCP Core",
+    "version": "1.0.0"
+  },
+  "inputs": [],
+  "output": {
+    "targetPathPattern": "tailwind.config.js",
+    "coLocatedFiles": [
+      {
+        "extension": "postcss.config.js",
+        "template": "export default {\n  plugins: {\n    tailwindcss: {},\n    autoprefixer: {},\n  },\n};\n"
+      }
+    ]
+  },
+  "template": "/** @type {import('tailwindcss').Config} */\nexport default {\n  content: [\n    \"./index.html\",\n    \"./src/**/*.{js,ts,jsx,tsx}\",\n  ],\n  theme: {\n    extend: {},\n  },\n  plugins: [],\n};\n"
+}

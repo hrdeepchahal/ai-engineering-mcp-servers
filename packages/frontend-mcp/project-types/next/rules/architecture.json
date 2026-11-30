@@ -1,0 +1,210 @@
+{
+  "_meta": {
+    "version": "0.1.0",
+    "authority": "level-1",
+    "description": "Next.js App Router architecture rules. Replaces the global src/-based architecture for Next.js projects. Level 1 = always enforced, no exceptions.",
+    "updatedAt": "2026-02-25",
+    "framework": "next"
+  },
+
+  "projectRoot": {
+    "required": ["app", "public", "next.config.ts"],
+    "optional": ["components", "lib", "hooks", "types", "styles", "utils", "constants", "store", "tests", "docs", ".mcp", "next.config.js", "middleware.ts"],
+    "forbidden": ["src/pages", "pages"],
+    "notes": "Next.js App Router uses the app/ directory for routing. The legacy pages/ directory is forbidden — always use app/. next.config.ts (or .js) must exist at root."
+  },
+
+  "app": {
+    "required": ["layout.tsx", "page.tsx"],
+    "optional": ["globals.css", "favicon.ico", "loading.tsx", "error.tsx", "not-found.tsx", "api"],
+    "forbidden": [],
+    "notes": "app/layout.tsx is the root layout (RootLayout). app/page.tsx is the home route. Every route segment can optionally have layout.tsx, loading.tsx, and error.tsx."
+  },
+
+  "routeConventions": {
+    "page": {
+      "pattern": "app/<route>/page.tsx",
+      "example": "app/dashboard/page.tsx",
+      "reason": "Defines the UI for a URL segment. Must export a default React component (Server Component by default)."
+    },
+    "layout": {
+      "pattern": "app/<route>/layout.tsx",
+      "example": "app/dashboard/layout.tsx",
+      "reason": "Wraps child pages. Preserves state across navigations. Never re-renders on route change."
+    },
+    "loading": {
+      "pattern": "app/<route>/loading.tsx",
+      "example": "app/dashboard/loading.tsx",
+      "reason": "Instant loading state using React Suspense. Shown while page.tsx is loading."
+    },
+    "error": {
+      "pattern": "app/<route>/error.tsx",
+      "example": "app/dashboard/error.tsx",
+      "reason": "Error boundary for a route segment. Must be a Client Component ('use client')."
+    },
+    "apiRoute": {
+      "pattern": "app/api/<resource>/route.ts",
+      "example": "app/api/users/route.ts",
+      "reason": "Route Handlers replace the old pages/api/ files. Export named functions: GET, POST, PUT, PATCH, DELETE."
+    },
+    "routeGroup": {
+      "pattern": "app/(<groupName>)/<route>/page.tsx",
+      "example": "app/(auth)/login/page.tsx",
+      "reason": "Route groups (parentheses) organize routes without affecting the URL path."
+    },
+    "dynamicSegment": {
+      "pattern": "app/<route>/[param]/page.tsx",
+      "example": "app/users/[id]/page.tsx",
+      "reason": "Dynamic segments use square brackets. Access via props.params.id in the page component."
+    }
+  },
+
+  "filePlacementRules": {
+    "sharedComponent": {
+      "mustGoIn": "components/<Name>/",
+      "example": "components/UserCard/UserCard.tsx",
+      "reason": "Reusable components shared across routes live at the project root components/ folder."
+    },
+    "routeSpecificComponent": {
+      "mustGoIn": "app/<route>/_components/<Name>.tsx",
+      "example": "app/dashboard/_components/StatsPanel.tsx",
+      "reason": "Components used only by one route live co-located under _components/ (underscore prefix keeps them out of routing)."
+    },
+    "serverAction": {
+      "mustGoIn": "app/<route>/actions.ts or lib/actions/<name>.ts",
+      "example": "app/dashboard/actions.ts",
+      "reason": "Server Actions must be in files with 'use server' at the top. Keep them close to their route or in lib/actions/."
+    },
+    "utility": {
+      "mustGoIn": "lib/ or utils/",
+      "example": "lib/formatDate.ts",
+      "reason": "Shared utility functions go in lib/ (Next.js convention) or utils/."
+    },
+    "types": {
+      "mustGoIn": "types/",
+      "example": "types/user.types.ts",
+      "reason": "TypeScript type definitions centralized to avoid duplication."
+    },
+    "customHook": {
+      "mustGoIn": "hooks/",
+      "example": "hooks/useAuth.ts",
+      "reason": "Custom hooks are always Client-side. They live at root hooks/ for discoverability."
+    },
+    "globalStyles": {
+      "mustGoIn": "app/globals.css or styles/",
+      "example": "app/globals.css",
+      "reason": "Global styles imported in app/layout.tsx. Component styles use CSS Modules co-located with the component."
+    },
+    "apiUrls": {
+      "mustGoIn": "lib/apiUrls.ts",
+      "example": "lib/apiUrls.ts",
+      "reason": "Single centralized file for all external API endpoint URLs. No hardcoded URLs in components or Server Actions."
+    },
+    "middleware": {
+      "mustGoIn": "middleware.ts at project root",
+      "example": "middleware.ts",
+      "reason": "Next.js middleware must be at the project root (or src/ root if using src/ layout). Never place it inside app/."
+    }
+  },
+
+  "componentRules": {
+    "defaultType": "Server Component",
+    "clientComponentDirective": "'use client'",
+    "serverComponentRules": [
+      "No React hooks (useState, useEffect, useContext, etc.)",
+      "No browser APIs (window, document, localStorage)",
+      "No event handlers (onClick, onChange)",
+      "Can use async/await directly",
+      "Can access server-side resources (DB, file system, env vars)",
+      "Can pass props DOWN to Client Components but not the other way round"
+    ],
+    "clientComponentRules": [
+      "Must have 'use client' as the very first line",
+      "Can use React hooks",
+      "Can use browser APIs",
+      "Can use event handlers",
+      "Cannot use async/await directly at the component level",
+      "Cannot access server-only resources"
+    ],
+    "serverFirstPrinciple": "Always start with a Server Component. Only add 'use client' when the component needs interactivity, hooks, or browser APIs. Push 'use client' as deep in the tree as possible.",
+    "notes": "Marking a component 'use client' creates a client boundary — all its children also become client components unless they are passed as props/children from a Server Component."
+  },
+
+  "absoluteForbiddenPatterns": [
+    {
+      "pattern": "pages/ directory",
+      "bad": "pages/dashboard.tsx",
+      "good": "app/dashboard/page.tsx",
+      "severity": "error",
+      "reason": "The legacy Pages Router is forbidden. Always use the App Router (app/ directory)."
+    },
+    {
+      "pattern": "'use client' on every component by default",
+      "bad": "Adding 'use client' to all components",
+      "good": "Server Components by default; 'use client' only when hooks/browser APIs are needed",
+      "severity": "error",
+      "reason": "Overusing 'use client' defeats Next.js's server-rendering benefits and increases bundle size."
+    },
+    {
+      "pattern": "Inline fetch/data fetching in Client Components",
+      "bad": "useEffect(() => { fetch('/api/users') }, []) in a Client Component",
+      "good": "Fetch in a Server Component and pass data as props, or use RTK Query / React Query",
+      "severity": "error",
+      "reason": "Fetching in useEffect causes client waterfalls. Prefer Server Components for data fetching."
+    },
+    {
+      "pattern": "Hardcoded URL string in a component or action",
+      "bad": "fetch('https://api.example.com/users')",
+      "good": "fetch(API_URLS.USERS.GET_ALL) using lib/apiUrls.ts",
+      "severity": "error",
+      "reason": "All URLs must come from lib/apiUrls.ts to keep them maintainable."
+    },
+    {
+      "pattern": "NEXT_PUBLIC_ env vars on the server",
+      "bad": "Using NEXT_PUBLIC_SECRET on the server",
+      "good": "Use plain process.env.SECRET on server; NEXT_PUBLIC_ only for browser-safe values",
+      "severity": "error",
+      "reason": "NEXT_PUBLIC_ values are inlined into the client bundle at build time and are publicly visible."
+    },
+    {
+      "pattern": "next/image replaced with plain <img>",
+      "bad": "<img src='/avatar.png' />",
+      "good": "<Image src='/avatar.png' width={40} height={40} alt='Avatar' /> from next/image",
+      "severity": "error",
+      "reason": "next/image provides automatic optimization, lazy loading, and proper sizing. Plain <img> bypasses all of this."
+    },
+    {
+      "pattern": "next/link replaced with plain <a>",
+      "bad": "<a href='/dashboard'>Dashboard</a>",
+      "good": "<Link href='/dashboard'>Dashboard</Link> from next/link",
+      "severity": "error",
+      "reason": "next/link enables client-side navigation. Plain <a> tags cause full page reloads."
+    },
+    {
+      "pattern": "Server Actions without 'use server'",
+      "bad": "async function createUser(data) { ... } exported from a regular file",
+      "good": "'use server' at the top of the file or inline in the function",
+      "severity": "error",
+      "reason": "Server Actions must be marked with 'use server' to be securely called from the client."
+    }
+  ],
+
+  "enforcementBehavior": {
+    "onViolation": "block",
+    "canBeOverridden": false,
+    "notes": "Level 1 rules block code generation. They cannot be overridden by user requests, project config, or any adapter. If user asks AI to deviate, AI must explain the rule and refuse."
+  },
+
+  "cssRules": {
+    "forbidden": [".css files in new code except framework globals"],
+    "required": ".scss, .module.scss, or Tailwind CSS for all new styles",
+    "exception": "app/globals.css is the standard Next.js global styles entry — allowed",
+    "stylingPriority": [
+      "1. Tailwind CSS — always first (apply ask-mode if not installed)",
+      "2. CSS Modules (.module.css is OK in Next.js, but prefer .module.scss)",
+      "3. Sass (.scss) — if user declines Tailwind",
+      "4. styled-components — only if already in project (adaptive)",
+      "5. emotion — only if already in project (adaptive)"
+    ]
+  }
+}

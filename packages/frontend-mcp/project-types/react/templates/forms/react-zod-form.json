@@ -1,0 +1,49 @@
+{
+  "id": "react-zod-form",
+  "type": "form",
+  "framework": "react",
+  "metadata": {
+    "displayName": "React Zod Form Component",
+    "description": "Standard React form component using useFormik hook with Zod schema validation. Generates a co-located Zod schema file that serves as the single source of truth for both client-side form validation and server-side API request validation. Includes field-level error display with clear, user-facing messages.",
+    "author": "MCP Core",
+    "version": "1.0.0"
+  },
+  "inputs": [
+    {
+      "name": "FormName",
+      "type": "string",
+      "description": "PascalCase name of the form component (e.g. LoginForm, CreateUserForm, EditProfileForm).",
+      "required": true
+    },
+    {
+      "name": "FIELDS",
+      "type": "string",
+      "description": "Comma-separated list of form field names in camelCase (e.g. email,password,firstName,lastName). The AI must generate appropriate Zod validators and input elements for each field.",
+      "required": true
+    },
+    {
+      "name": "SUBMIT_HOOK",
+      "type": "string",
+      "description": "The RTK mutation hook to call on submit (e.g. useCreateUserMutation). Must be imported from the relevant API slice in src/services/.",
+      "required": true
+    }
+  ],
+  "output": {
+    "targetPathPattern": "src/components/{{FormName}}/{{FormName}}.tsx",
+    "coLocatedFiles": [
+      {
+        "extension": ".schema.ts",
+        "template": "import { z } from 'zod';\n\n/**\n * Zod validation schema for {{FormName}}.\n *\n * This schema is the SINGLE SOURCE OF TRUTH for validation.\n * It is used by:\n *   1. The form component (client-side validation via useFormik + zod-formik-adapter)\n *   2. The RTK mutation (request validation via Schema.parse() before API call)\n *\n * All error messages must be clear, user-facing strings — never technical jargon.\n */\nexport const {{FormName}}Schema = z.object({\n  // TODO: Replace with actual fields from FIELDS input.\n  // Example:\n  // email: z.string()\n  //   .min(1, 'Email is required')\n  //   .email('Please enter a valid email address'),\n  // password: z.string()\n  //   .min(8, 'Password must be at least 8 characters')\n  //   .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')\n  //   .regex(/[0-9]/, 'Password must contain at least one number'),\n});\n\n/** TypeScript type inferred from the Zod schema. Use this everywhere — never define form types manually. */\nexport type T{{FormName}}Values = z.infer<typeof {{FormName}}Schema>;\n"
+      },
+      {
+        "extension": ".module.scss",
+        "template": ".formContainer {\n  display: flex;\n  flex-direction: column;\n  gap: 1rem;\n  width: 100%;\n  max-width: 28rem;\n}\n\n.fieldGroup {\n  display: flex;\n  flex-direction: column;\n  gap: 0.25rem;\n}\n\n.label {\n  font-size: 0.875rem;\n  font-weight: 500;\n  color: #374151;\n}\n\n.input {\n  padding: 0.5rem 0.75rem;\n  border: 1px solid #d1d5db;\n  border-radius: 0.375rem;\n  font-size: 1rem;\n  transition: border-color 0.15s ease;\n\n  &:focus {\n    outline: none;\n    border-color: #3b82f6;\n    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);\n  }\n\n  &.inputError {\n    border-color: #ef4444;\n  }\n}\n\n.errorMessage {\n  font-size: 0.75rem;\n  color: #ef4444;\n  margin-top: 0.125rem;\n}\n\n.submitButton {\n  padding: 0.625rem 1.25rem;\n  background-color: #3b82f6;\n  color: #ffffff;\n  border: none;\n  border-radius: 0.375rem;\n  font-size: 1rem;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background-color 0.15s ease;\n\n  &:hover:not(:disabled) {\n    background-color: #2563eb;\n  }\n\n  &:disabled {\n    opacity: 0.6;\n    cursor: not-allowed;\n  }\n}\n\n.formError {\n  padding: 0.75rem;\n  background-color: #fef2f2;\n  border: 1px solid #fecaca;\n  border-radius: 0.375rem;\n  color: #dc2626;\n  font-size: 0.875rem;\n}\n"
+      },
+      {
+        "extension": "index.ts",
+        "template": "export { default } from './{{FormName}}';\nexport * from './{{FormName}}';\nexport * from './{{FormName}}.schema';\n"
+      }
+    ]
+  },
+  "template": "import React, { useState } from 'react';\nimport { useFormik } from 'formik';\nimport { toFormikValidationSchema } from 'zod-formik-adapter';\nimport { {{FormName}}Schema, type T{{FormName}}Values } from './{{FormName}}.schema';\nimport styles from './{{FormName}}.module.scss';\n\nexport interface I{{FormName}}Props {\n  /** Callback fired after successful form submission */\n  onSuccess?: () => void;\n}\n\nexport default function {{FormName}}({ onSuccess }: I{{FormName}}Props) {\n  const [formError, setFormError] = useState<string | null>(null);\n\n  // TODO: Replace with actual RTK mutation hook\n  // const [submitForm, { isLoading }] = {{SUBMIT_HOOK}}();\n  const isLoading = false;\n\n  const formik = useFormik<T{{FormName}}Values>({\n    initialValues: {\n      // TODO: Initialize fields from FIELDS input\n      // email: '',\n      // password: '',\n    },\n    validationSchema: toFormikValidationSchema({{FormName}}Schema),\n    onSubmit: async (values) => {\n      try {\n        setFormError(null);\n        // Zod schema validates AGAIN before sending to API (defense in depth)\n        const validatedData = {{FormName}}Schema.parse(values);\n        // TODO: Call RTK mutation\n        // await submitForm(validatedData).unwrap();\n        onSuccess?.();\n      } catch (error: unknown) {\n        if (error instanceof Error) {\n          setFormError(error.message);\n        } else {\n          setFormError('An unexpected error occurred. Please try again.');\n        }\n      }\n    },\n  });\n\n  /** Helper: returns true if a field has been touched AND has a validation error */\n  const hasFieldError = (field: keyof T{{FormName}}Values): boolean =>\n    !!(formik.touched[field] && formik.errors[field]);\n\n  return (\n    <form onSubmit={formik.handleSubmit} className={styles.formContainer} noValidate>\n      {formError && (\n        <div className={styles.formError} role=\"alert\">\n          {formError}\n        </div>\n      )}\n\n      {/* TODO: Generate field groups from FIELDS input. Example field: */}\n      {/*\n      <div className={styles.fieldGroup}>\n        <label htmlFor=\"email\" className={styles.label}>Email</label>\n        <input\n          id=\"email\"\n          name=\"email\"\n          type=\"email\"\n          value={formik.values.email}\n          onChange={formik.handleChange}\n          onBlur={formik.handleBlur}\n          className={`${styles.input} ${hasFieldError('email') ? styles.inputError : ''}`}\n          aria-invalid={hasFieldError('email')}\n          aria-describedby={hasFieldError('email') ? 'email-error' : undefined}\n        />\n        {hasFieldError('email') && (\n          <span id=\"email-error\" className={styles.errorMessage} role=\"alert\">\n            {formik.errors.email}\n          </span>\n        )}\n      </div>\n      */}\n\n      <button\n        type=\"submit\"\n        className={styles.submitButton}\n        disabled={isLoading || formik.isSubmitting}\n      >\n        {isLoading ? 'Submitting...' : 'Submit'}\n      </button>\n    </form>\n  );\n}\n"
+}

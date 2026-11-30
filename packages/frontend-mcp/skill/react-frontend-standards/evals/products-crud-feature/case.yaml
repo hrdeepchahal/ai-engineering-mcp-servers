@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: products-crud-feature
+expected_outcome: |
+  Schema in src/types, URL keys in apiUrls, RTK slice registered in the existing store, list component with skeleton/error+retry/empty states, Formik+Zod create form, lazy-loaded page wired into the router; reuses existing axiosBaseQuery/Button/utils; typechecks under strict TS.
+context:
+  scaffold_script: place-files.sh

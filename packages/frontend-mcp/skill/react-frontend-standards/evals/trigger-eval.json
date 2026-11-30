@@ -1,0 +1,22 @@
+[
+  {"query": "in our vite admin panel add an Orders page that lists orders from GET /orders with status filter, and a modal to cancel an order. backend returns {data, total, page, limit}", "should_trigger": true},
+  {"query": "can you make a ProductCard component for the shop-admin repo? image, title, price, and an 'add to cart' button that calls the cart api", "should_trigger": true},
+  {"query": "write an RTK query slice for /invoices (list, get by id, create, delete) in src/services, we use axios base query already", "should_trigger": true},
+  {"query": "need a signup form - name, email, password + confirm password must match. react + formik. put it wherever", "should_trigger": true},
+  {"query": "create a useDebounce hook for the search box in our react vite app, then wire it into the CustomersList component so it stops spamming the api", "should_trigger": true},
+  {"query": "add zod schemas + types for the Employee entity (firstName, lastName, email, department enum, salary > 0) so both the form and the api slice can use them", "should_trigger": true},
+  {"query": "our backend just added an SSE endpoint /notifications/stream, build a NotificationBell component in the frontend that shows unread count live", "should_trigger": true},
+  {"query": "build me the settings page for the dashboard app: profile section with editable name/avatar url, save button, toast on success. it's react ts with tailwind", "should_trigger": true},
+  {"query": "scaffold the frontend side for the 'coupons' feature — types, api, list page, create form. same pattern as products", "should_trigger": true},
+  {"query": "ek react component bana do jo users ki table dikhaye /users api se, loading aur empty state ke saath", "should_trigger": true},
+  {"query": "write a NestJS controller + service for /products with sequelize model and DTO validation", "should_trigger": false},
+  {"query": "why is my vite build failing with 'Cannot find module @/components/Button' — tsconfig paths look right to me", "should_trigger": false},
+  {"query": "explain the difference between RTK Query and React Query, which one should a new team pick and why?", "should_trigger": false},
+  {"query": "convert this jest test file to vitest: uses jest.mock('axios') and jest.fn() for the store", "should_trigger": false},
+  {"query": "write a SQL query to get the top 10 products by revenue last month from orders and order_items tables", "should_trigger": false},
+  {"query": "set up a github actions workflow that runs npm ci, lint and vitest on every PR for our frontend repo", "should_trigger": false},
+  {"query": "build me a Next.js 15 app router page with server actions for the blog post editor", "should_trigger": false},
+  {"query": "give me a color palette and type scale for our new admin dashboard brand, export as css variables", "should_trigger": false},
+  {"query": "write a react native screen for the mobile app showing order history with pull to refresh", "should_trigger": false},
+  {"query": "review this PR diff for security issues — it changes how we store the jwt in localStorage in axiosBaseQuery.ts", "should_trigger": false}
+]

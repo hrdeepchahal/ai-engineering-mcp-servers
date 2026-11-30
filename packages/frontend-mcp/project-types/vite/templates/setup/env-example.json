@@ -1,0 +1,16 @@
+{
+  "id": "vite-env-example",
+  "type": "setup",
+  "framework": "vite",
+  "metadata": {
+    "displayName": ".env.example for Vite",
+    "description": "Example env file. All client-side env vars must use VITE_ prefix. Copy to .env and fill values.",
+    "author": "MCP Core",
+    "version": "1.0.0"
+  },
+  "inputs": [],
+  "output": {
+    "targetPathPattern": ".env.example"
+  },
+  "template": "# API base URL (no trailing slash)\nVITE_API_URL=http://localhost:3000\n"
+}

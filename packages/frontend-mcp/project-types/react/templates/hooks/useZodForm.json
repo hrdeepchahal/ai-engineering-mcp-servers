@@ -1,0 +1,16 @@
+{
+  "id": "use-zod-form-hook",
+  "type": "hook",
+  "framework": "react",
+  "metadata": {
+    "displayName": "useZodForm Hook",
+    "description": "Reusable custom hook that wraps useFormik with Zod schema validation via zod-formik-adapter. Provides a type-safe form API where all types are inferred from the Zod schema. Use this hook in form components instead of calling useFormik + toFormikValidationSchema directly.",
+    "author": "MCP Core",
+    "version": "1.0.0"
+  },
+  "inputs": [],
+  "output": {
+    "targetPathPattern": "src/hooks/useZodForm.ts"
+  },
+  "template": "import { useFormik, type FormikConfig, type FormikValues } from 'formik';\nimport { toFormikValidationSchema } from 'zod-formik-adapter';\nimport type { z } from 'zod';\n\n/**\n * Configuration for useZodForm, omitting validationSchema since it is\n * derived automatically from the Zod schema.\n */\nexport type TZodFormConfig<TValues extends FormikValues> = Omit<\n  FormikConfig<TValues>,\n  'validationSchema'\n>;\n\n/**\n * useZodForm — Type-safe form hook powered by Formik + Zod.\n *\n * Wraps useFormik and automatically converts the Zod schema into a\n * Formik-compatible validationSchema via zod-formik-adapter.\n *\n * Benefits:\n *   - All form value types are inferred from the Zod schema (zero manual types)\n *   - Validation messages are defined once in the Zod schema\n *   - Same schema can be reused in RTK Query mutations for API validation\n *\n * @example\n * ```tsx\n * import { LoginFormSchema, type TLoginFormValues } from './LoginForm.schema';\n *\n * const formik = useZodForm(LoginFormSchema, {\n *   initialValues: { email: '', password: '' },\n *   onSubmit: async (values) => {\n *     // values is fully typed as TLoginFormValues\n *     await loginMutation(values).unwrap();\n *   },\n * });\n * ```\n *\n * @param schema  - A Zod object schema defining form fields and validation rules\n * @param config  - Standard Formik config (initialValues, onSubmit, etc.) minus validationSchema\n * @returns       - The full Formik bag (values, errors, touched, handleSubmit, etc.)\n */\nexport function useZodForm<TSchema extends z.ZodObject<z.ZodRawShape>>(\n  schema: TSchema,\n  config: TZodFormConfig<z.infer<TSchema>>\n) {\n  return useFormik<z.infer<TSchema>>({\n    ...config,\n    validationSchema: toFormikValidationSchema(schema),\n  });\n}\n"
+}

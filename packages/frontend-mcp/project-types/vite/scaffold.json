@@ -1,0 +1,63 @@
+{
+  "_meta": {
+    "version": "0.2.0",
+    "framework": "vite",
+    "description": "Scaffold steps for creating a new Vite + React app with full MCP stack. Use when the user says 'create a react app' or 'create vite app' in an empty folder."
+  },
+  "steps": [
+    {
+      "order": 1,
+      "title": "Create Vite React project",
+      "command": "npm create vite@latest . -- --template react",
+      "description": "Run in the current (empty) directory. Use '.' so the app is created in the current folder. The react template includes TypeScript and the standard src/ structure."
+    },
+    {
+      "order": 2,
+      "title": "Install base dependencies",
+      "command": "npm install",
+      "description": "Install dependencies from the generated package.json."
+    },
+    {
+      "order": 3,
+      "title": "Apply MCP folder structure",
+      "command": null,
+      "description": "Create every path listed in the scaffold payload's requiredFolders array (e.g. src/components, src/pages, src/services, src/store, src/hooks, src/utils, src/types, src/constants, src/styles, src/assets). Create any missing directories. All new code must go in these locations per rules.architecture."
+    },
+    {
+      "order": 4,
+      "title": "Install MCP preferred packages",
+      "command": null,
+      "description": "Use the scaffold payload's requiredPackages: run 'npm install <dependencies>' and 'npm install -D <devDependencies>'. This installs RTK, axios, formik, zod, date-fns, sonner, lucide-react, react-router-dom (deps) and tailwindcss, postcss, autoprefixer, vitest, @testing-library/react, @testing-library/jest-dom, jsdom (devDeps) so the stack matches MCP packagePolicies from day one."
+    },
+    {
+      "order": 5,
+      "title": "Env setup",
+      "command": null,
+      "description": "Add .env.example with VITE_API_URL (or similar) and document that all env vars must use VITE_ prefix. Create a small app config (e.g. src/config/appConfig.ts) that reads import.meta.env.VITE_*. Use the MCP env-setup template if available."
+    },
+    {
+      "order": 6,
+      "title": "Tailwind: package-based install, config, verify",
+      "command": "npx tailwindcss init -p",
+      "description": "Tailwind is already in requiredPackages. Run 'npx tailwindcss init -p' to generate tailwind.config.js and postcss.config.js. Configure content to include ./index.html and ./src/**/*.{js,ts,jsx,tsx}. Add Tailwind directives to src/index.css (or main CSS). Add a test class to App.tsx and run 'npm run build' or 'npm run dev' to verify Tailwind applies. Use Tailwind config template when provided."
+    },
+    {
+      "order": 7,
+      "title": "Axios + RTK + dummy API reference",
+      "command": null,
+      "description": "Scaffold using MCP templates: (1) axiosBaseQuery (GET /templates/axios-base-query), (2) apiUrls with a dummy endpoint e.g. EXAMPLE_HEALTH: '/api/health' (GET /templates/api-urls), (3) one feature API slice that calls the dummy endpoint (GET /templates/feature-api-slice or project-type equivalent), (4) store with configureStore, API middleware, and Provider around the app in main.tsx."
+    },
+    {
+      "order": 8,
+      "title": "Toasts (Sonner)",
+      "command": null,
+      "description": "Sonner is in requiredPackages. Add <Toaster /> from 'sonner' to the root layout (e.g. in App.tsx or main.tsx wrapper). Optionally trigger one toast on a button click so the pattern is clear."
+    },
+    {
+      "order": 9,
+      "title": "Testing (Vitest + RTL) and verify",
+      "command": null,
+      "description": "Vitest and @testing-library/react are in requiredPackages. Add vitest.config.ts (and test setup if needed). Write one smoke test (e.g. App renders or a component with a Tailwind class). Run 'npm run test' to verify tests run."
+    }
+  ]
+}

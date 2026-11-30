@@ -1,0 +1,336 @@
+{
+  "_meta": {
+    "version": "0.1.0",
+    "generatedAt": "2026-02-24T12:00:00.000Z"
+  },
+  "project": {
+    "type": "react",
+    "status": "static",
+    "workspace": {
+      "isConfigured": true,
+      "path": "/data/Workstation/projects/my-react-app",
+      "name": "local-mcp",
+      "hasPackageJson": true
+    }
+  },
+  "rules": {
+    "versions": {
+      "architectureVersion": "0.1.0",
+      "packagePoliciesVersion": "0.1.0"
+    },
+    "architecture": {
+      "_meta": {
+        "version": "0.1.0",
+        "authority": "level-1",
+        "description": "Absolute folder structure and file placement rules. Level 1 = always enforced, no exceptions, cannot be overridden by user or project config.",
+        "updatedAt": "2026-02-24",
+        "week": "Week 1 Day 3 skeleton — full rules authored in Week 5"
+      },
+      "projectRoot": {
+        "required": ["src", "public"],
+        "optional": ["tests", "docs", ".mcp"],
+        "forbidden": [],
+        "notes": "All application source code must live under src/. No business logic files in project root."
+      },
+      "src": {
+        "required": [
+          "components",
+          "pages",
+          "services",
+          "store",
+          "hooks",
+          "utils",
+          "types",
+          "constants",
+          "styles",
+          "assets"
+        ],
+        "optional": ["contexts", "layouts", "guards"],
+        "forbidden": [],
+        "notes": "These are the canonical top-level folders inside src/. Files must never be placed directly in src/ root."
+      },
+      "filePlacementRules": {
+        "reactComponent": {
+          "mustGoIn": "src/components/<Name>/",
+          "example": "src/components/UserCard/UserCard.tsx",
+          "reason": "Each component lives in its own folder to co-locate styles, tests, and sub-components."
+        },
+        "pageComponent": {
+          "mustGoIn": "src/pages/<Name>/",
+          "example": "src/pages/Dashboard/Dashboard.page.tsx",
+          "reason": "Pages are separate from reusable components. The .page suffix makes them easily identifiable."
+        },
+        "customHook": {
+          "mustGoIn": "src/hooks/",
+          "example": "src/hooks/useAuth.ts",
+          "reason": "Central hooks folder makes custom hooks discoverable and reusable across the app."
+        },
+        "apiService": {
+          "mustGoIn": "src/services/",
+          "example": "src/services/featureApi.ts",
+          "reason": "All API/data-fetching logic must be isolated from UI components."
+        },
+        "reduxSlice": {
+          "mustGoIn": "src/store/",
+          "example": "src/store/authSlice.ts",
+          "reason": "State management files are centralized for predictability."
+        },
+        "utility": {
+          "mustGoIn": "src/utils/",
+          "example": "src/utils/formatDate.ts",
+          "reason": "Pure helper functions isolated for testability."
+        },
+        "types": {
+          "mustGoIn": "src/types/",
+          "example": "src/types/user.types.ts",
+          "reason": "TypeScript type definitions centralized to avoid duplication."
+        },
+        "constants": {
+          "mustGoIn": "src/constants/",
+          "example": "src/constants/routes.constants.ts",
+          "reason": "Named constants prevent magic strings/numbers scattered across the codebase."
+        },
+        "globalStyles": {
+          "mustGoIn": "src/styles/",
+          "example": "src/styles/globals.scss",
+          "reason": "All global/shared styles in one place."
+        },
+        "componentStyle": {
+          "mustGoIn": "same folder as component",
+          "example": "src/components/UserCard/UserCard.module.scss",
+          "reason": "Co-located styles keep components self-contained."
+        },
+        "assets": {
+          "mustGoIn": "src/assets/<type>/",
+          "example": "src/assets/icons/logo.svg",
+          "reason": "Assets organized by type for clarity."
+        },
+        "apiUrls": {
+          "mustGoIn": "src/services/apiUrls.ts",
+          "example": "src/services/apiUrls.ts",
+          "reason": "Single centralized file for all API endpoint URLs. No hardcoded URLs allowed elsewhere."
+        }
+      },
+      "componentFolderStructure": {
+        "pattern": "src/components/<Name>/",
+        "allowedFiles": [
+          "<Name>.tsx",
+          "<Name>.module.scss",
+          "<Name>.test.tsx",
+          "index.ts"
+        ],
+        "notes": "index.ts re-exports the component for clean imports. Styles must use .module.scss, never .module.css."
+      },
+      "absoluteForbiddenPatterns": [
+        {
+          "pattern": "Component file directly in src/",
+          "bad": "src/UserCard.tsx",
+          "good": "src/components/UserCard/UserCard.tsx",
+          "severity": "error",
+          "reason": "All components must live in their own folder inside src/components/."
+        },
+        {
+          "pattern": "Inline API/fetch call inside a component",
+          "bad": "fetch('/api/users') inside UserCard.tsx",
+          "good": "RTK Query slice in src/services/userApi.ts",
+          "severity": "error",
+          "reason": "UI components must never call APIs directly. Use src/services/ RTK slices."
+        },
+        {
+          "pattern": "Hardcoded URL string in a component or service",
+          "bad": "axios.get('https://api.example.com/users')",
+          "good": "axios.get(API_URLS.USERS.GET_ALL)",
+          "severity": "error",
+          "reason": "All URLs must come from src/services/apiUrls.ts to keep them maintainable."
+        },
+        {
+          "pattern": "Plain .css file in new code",
+          "bad": "UserCard.module.css",
+          "good": "UserCard.module.scss",
+          "severity": "error",
+          "reason": "Plain .css files are forbidden in new code. Always use .scss or .module.scss."
+        },
+        {
+          "pattern": "Business logic inside JSX/UI layer",
+          "bad": "Calculation or data transform directly in JSX return",
+          "good": "Extract to a custom hook or utility function",
+          "severity": "error",
+          "reason": "JSX should only describe UI. Logic belongs in hooks or utils."
+        },
+        {
+          "pattern": "Multiple components exported from a single file",
+          "bad": "export { Button, Input, Select } from 'components.tsx'",
+          "good": "One component per file, each in its own folder",
+          "severity": "error",
+          "reason": "One file = one component. Keeps files focused and testable."
+        },
+        {
+          "pattern": "Using axios for SSE streams",
+          "bad": "axios.get('/api/stream') for Server-Sent Events",
+          "good": "Native fetch() or EventSource for SSE",
+          "severity": "error",
+          "reason": "Axios buffers the full response body, making it incompatible with streaming."
+        }
+      ],
+      "enforcementBehavior": {
+        "onViolation": "block",
+        "canBeOverridden": false,
+        "notes": "Level 1 rules block code generation. They cannot be overridden by user requests, project config, or any adapter. If user asks AI to deviate, AI must explain the rule and refuse."
+      },
+      "cssRules": {
+        "forbidden": [".css files in new code (except framework globals)"],
+        "required": ".scss or .module.scss for all new styles",
+        "exception": "Framework-injected globals (e.g. Tailwind globals.css) allowed in src/styles/ only",
+        "stylingPriority": [
+          "1. Tailwind CSS — always first (apply ask-mode if not installed)",
+          "2. Sass (.scss) — if user declines Tailwind",
+          "3. CSS Modules (.module.css) — FORBIDDEN, use .module.scss instead",
+          "4. styled-components — only if already in project (adaptive)",
+          "5. emotion — only if already in project (adaptive)"
+        ],
+        "tailwindVersionRule": {
+          "v2": "Use purge + mode: 'jit' config syntax",
+          "v3": "Use content array in tailwind.config.js",
+          "v4": "Use CSS-first config: @import 'tailwindcss'"
+        }
+      }
+    },
+    "packagePolicies": {
+      "_meta": {
+        "version": "0.1.0",
+        "authority": "level-2",
+        "description": "Package conflict modes and preferred library policies. Level 2 = policy-based, only enforced if the package is listed here. Unknown packages = follow user freely.",
+        "updatedAt": "2026-02-24",
+        "week": "Week 1 Day 3 skeleton — full 16 categories authored in Week 5",
+        "conflictModes": {
+          "strict": "Refuse to use the non-standard package. Block and explain why.",
+          "warn": "Use MCP-preferred package for new code. Notify user of the conflict.",
+          "adaptive": "Detect what is already in the project and follow it without comment.",
+          "ask": "Pause and ask the user before proceeding. Act based on user answer."
+        }
+      },
+      "unknownPackageRule": "follow-user-freely",
+      "unknownPackageRuleNote": "If a package or tool is NOT listed in the categories below, the AI must not interfere. Follow the user's choice freely. No warning, no question, no conflict — just execute.",
+      "categories": {
+        "stateManagement": {
+          "preferred": "@reduxjs/toolkit",
+          "conflictMode": "warn",
+          "alternatives": [],
+          "forbidden": [
+            {
+              "package": "zustand+redux-mixed",
+              "blockMessage": "Mixing Zustand and Redux creates two state systems in one app — this is an anti-pattern. Choose one: RTK (Redux + RTK Query) OR Zustand + React Query."
+            }
+          ],
+          "notes": "Redux Toolkit is the preferred standard. Zustand is acceptable but lower priority — use for simpler apps or when the team prefers it. Never mix Zustand and Redux in one app."
+        },
+        "httpClient": {
+          "preferred": "axios (REST) / native fetch (SSE)",
+          "conflictMode": "strict",
+          "alternatives": [],
+          "forbidden": [
+            {
+              "package": "axios-for-sse",
+              "blockMessage": "Axios buffers the full response body and cannot handle streaming. Use native fetch() or EventSource for SSE endpoints."
+            }
+          ],
+          "splitRule": {
+            "REST_API": {
+              "required": "axios",
+              "mode": "strict"
+            },
+            "SSE_streams": {
+              "required": "native fetch or EventSource",
+              "mode": "strict"
+            },
+            "WebSocket": {
+              "required": "native WebSocket",
+              "mode": "strict"
+            }
+          },
+          "notes": "This is a hard split rule. Axios for REST calls. Native fetch/EventSource for SSE. No exceptions."
+        },
+        "css": {
+          "preferred": "tailwindcss",
+          "conflictMode": "ask",
+          "askMessage": "Your project uses a different CSS approach. The MCP standard is Tailwind CSS. Should I use Tailwind for this component? (yes / no)",
+          "alternatives": ["sass/scss"],
+          "forbidden": [],
+          "notes": "Always check Tailwind version in package.json before generating Tailwind code. v2/v3/v4 have different config and class syntax."
+        },
+        "dataFetching": {
+          "preferred": "@reduxjs/toolkit (RTK Query)",
+          "conflictMode": "strict",
+          "alternatives": [],
+          "forbidden": [
+            {
+              "package": "@tanstack/react-query + redux-toolkit mixed",
+              "blockMessage": "Do not mix RTK Query with React Query. If using RTK Query, all API calls must go through RTK slices. If using React Query, remove RTK Query dependency."
+            }
+          ],
+          "notes": "RTK Query is built into Redux Toolkit. No separate data-fetching lib is needed."
+        },
+        "formManagement": {
+          "preferred": "formik",
+          "conflictMode": "warn",
+          "preferredPattern": "useFormik hook (not <Formik> component wrapper)",
+          "alternatives": ["react-hook-form"],
+          "forbidden": [],
+          "notes": "Formik with useFormik hook is the preferred pattern. react-hook-form is an acceptable alternative. If project already uses either, follow the project (adaptive within warn)."
+        },
+        "validation": {
+          "preferred": "zod",
+          "conflictMode": "warn",
+          "alternatives": ["yup"],
+          "forbidden": [],
+          "notes": "Zod for TypeScript-first validation. Yup is acceptable (pairs well with Formik). If project uses yup, continue using yup."
+        },
+        "dateHandling": {
+          "preferred": "date-fns",
+          "conflictMode": "warn",
+          "alternatives": ["dayjs"],
+          "forbidden": [
+            {
+              "package": "moment",
+              "blockMessage": "moment.js is officially deprecated (2020), weighs ~300KB, is not tree-shakeable, and has a mutable API that causes subtle React state bugs. Use date-fns instead."
+            }
+          ],
+          "notes": "moment.js is forbidden — always block it and explain why. date-fns is tree-shakeable and TS-first."
+        },
+        "notifications": {
+          "preferred": "sonner",
+          "conflictMode": "ask",
+          "askMessage": "Your project uses a different toast/notification library. The MCP standard is Sonner. Should I use Sonner instead? (yes / no)",
+          "alternatives": ["react-hot-toast"],
+          "forbidden": [],
+          "notes": "If user says no, follow the project's existing toast library (adaptive fallback)."
+        },
+        "icons": {
+          "preferred": "lucide-react",
+          "conflictMode": "warn",
+          "alternatives": ["react-icons"],
+          "forbidden": [],
+          "notes": "lucide-react is lightweight and tree-shakeable. If project already uses another icon lib, warn but continue."
+        },
+        "linting": {
+          "preferred": "eslint + prettier",
+          "conflictMode": "warn",
+          "alternatives": [],
+          "forbidden": [
+            {
+              "package": "tslint",
+              "blockMessage": "tslint is officially deprecated. Use eslint with @typescript-eslint instead."
+            }
+          ],
+          "notes": "tslint is forbidden — deprecated since 2019."
+        }
+      }
+    }
+  },
+  "systemPrompt": {
+    "path": "/data/Workstation/mcp/frontend_mcp/prompts/AGENT_SYSTEM_PROMPT.md",
+    "filename": "AGENT_SYSTEM_PROMPT.md",
+    "sizeBytes": 11548,
+    "action": "Agents MUST read and follow the instructions in this file."
+  }
+}

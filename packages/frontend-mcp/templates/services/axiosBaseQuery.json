@@ -1,0 +1,29 @@
+{
+  "id": "axios-base-query",
+  "type": "service",
+  "framework": "agnostic",
+  "metadata": {
+    "displayName": "Axios Base Query for RTK (Type-Safe)",
+    "description": "Standard RTK Query base query using axios with fully typed error handling. No 'any' or untyped 'unknown' — all error shapes are defined via IApiError interface. Required pattern for all REST API calls.",
+    "author": "MCP Core",
+    "version": "2.0.0"
+  },
+  "inputs": [
+    {
+      "name": "PATHS_IMPORT",
+      "type": "string",
+      "description": "Path to your routing paths constant (e.g., import { PATHS } from '...').",
+      "required": true
+    },
+    {
+      "name": "APP_CONFIG_IMPORT",
+      "type": "string",
+      "description": "Path to your app configuration (e.g., import { appConfig } from '...').",
+      "required": true
+    }
+  ],
+  "output": {
+    "targetPathPattern": "src/services/axiosBaseQuery.ts"
+  },
+  "template": "import axios from 'axios';\nimport type { AxiosRequestConfig, AxiosError } from 'axios';\nimport type { BaseQueryFn } from '@reduxjs/toolkit/query';\n{{PATHS_IMPORT}}\n{{APP_CONFIG_IMPORT}}\n\n// ─────────────────────────────────────────────────────────────────────────────\n// Type-safe API interfaces\n// ─────────────────────────────────────────────────────────────────────────────\n\n/** Standard API success response wrapper. */\nexport interface IApiResponse<T = unknown> {\n  data: T;\n  message?: string;\n  statusCode?: number;\n}\n\n/** Structured API error shape returned by axiosBaseQuery on failure. */\nexport interface IApiError {\n  status: number | undefined;\n  data: IApiErrorData | string;\n  userMessage: string; // Mandatory user-friendly message\n}\n\n/** Server-side error response payload. */\nexport interface IApiErrorData {\n  message: string;\n  error?: string;\n  statusCode?: number;\n  details?: Array<{\n    field: string;\n    message: string;\n  }>;\n}\n\n/** Request configuration accepted by axiosBaseQuery. */\nexport interface IBaseQueryArgs {\n  url: string;\n  method: AxiosRequestConfig['method'];\n  data?: AxiosRequestConfig['data'];\n  params?: AxiosRequestConfig['params'];\n  headers?: AxiosRequestConfig['headers'];\n}\n\n// ─────────────────────────────────────────────────────────────────────────────\n// Error Mapping Utility\n// ─────────────────────────────────────────────────────────────────────────────\n\n/**\n * Maps technical API error statuses/messages to user-friendly strings.\n * This ensures we never leak 'Internal Server Error' or 'Undefined' to the UI.\n */\nconst mapErrorToUserMessage = (error: AxiosError<IApiErrorData>): string => {\n  const status = error.response?.status;\n  const serverMessage = error.response?.data?.message;\n\n  if (!status) return 'Network failure. Please check your internet connection.';\n\n  switch (status) {\n    case 400:\n      return serverMessage || 'Invalid request. Please check your input.';\n    case 401:\n      return 'Your session has expired. Please log in again.';\n    case 403:\n      return 'You do not have permission to perform this action.';\n    case 404:\n      return 'The requested resource was not found.';\n    case 500:\n    case 502:\n    case 503:\n    case 504:\n      return 'The server is temporarily unavailable. Please try again later.';\n    default:\n      return serverMessage || 'An unexpected error occurred. Please try again.';\n  }\n};\n\n// ─────────────────────────────────────────────────────────────────────────────\n// Axios Configuration\n// ─────────────────────────────────────────────────────────────────────────────\n\naxios.defaults.baseURL = appConfig.baseUrl;\n\n/** Request interceptor: attach auth token to every outgoing request. */\naxios.interceptors.request.use((config) => {\n  const token = localStorage.getItem('token');\n  if (token && config.headers) {\n    config.headers.Authorization = `Bearer ${token}`;\n  }\n  return config;\n});\n\n/** Response interceptor: handle 401 globally by clearing token and redirecting. */\naxios.interceptors.response.use(\n  (response) => response,\n  (error: AxiosError<IApiErrorData>) => {\n    if (error.response?.status === 401) {\n      localStorage.removeItem('token');\n      // Avoid window.location.href if using a router-based redirect logic,\n      // but this is a safe default fallback for standalone auth.\n      window.location.href = PATHS.LOGIN;\n    }\n    return Promise.reject(error);\n  }\n);\n\n// ─────────────────────────────────────────────────────────────────────────────\n// Base Query\n// ─────────────────────────────────────────────────────────────────────────────\n\n/**\n * axiosBaseQuery — RTK Query base query backed by axios.\n *\n * All API calls go through this function. Error responses are typed as\n * IApiError so consumers can safely access error fields and a human-readable\n * userMessage without additional mapping logic in every component.\n */\nexport const axiosBaseQuery =\n  (): BaseQueryFn<IBaseQueryArgs, unknown, IApiError> =>\n  async ({ url, method, data, params, headers }) => {\n    try {\n      const result = await axios({\n        url,\n        method,\n        data,\n        params,\n        headers,\n      });\n      return { data: result.data };\n    } catch (axiosError) {\n      const err = axiosError as AxiosError<IApiErrorData>;\n      return {\n        error: {\n          status: err.response?.status,\n          data: err.response?.data ?? err.message,\n          userMessage: mapErrorToUserMessage(err),\n        },\n      };\n    }\n  };\n"
+}

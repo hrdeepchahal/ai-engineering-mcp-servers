@@ -1,0 +1,16 @@
+{
+  "id": "vite-vitest-config",
+  "type": "setup",
+  "framework": "vite",
+  "metadata": {
+    "displayName": "Vitest + RTL config",
+    "description": "Vitest config and test setup for Vite + React. Use in a fresh project to verify tests run.",
+    "author": "MCP Core",
+    "version": "1.0.0"
+  },
+  "inputs": [],
+  "output": {
+    "targetPathPattern": "vitest.config.ts"
+  },
+  "template": "import { defineConfig } from 'vitest/config';\nimport react from '@vitejs/plugin-react';\nimport path from 'path';\n\nexport default defineConfig({\n  plugins: [react()],\n  test: {\n    globals: true,\n    environment: 'jsdom',\n    setupFiles: ['./src/test/setup.ts'],\n    include: ['src/**/*.{test,spec}.{js,ts,jsx,tsx}'],\n  },\n  resolve: {\n    alias: { '@': path.resolve(__dirname, './src') },\n  },\n});\n"
+}

@@ -1,0 +1,211 @@
+{
+  "_meta": {
+    "version": "0.2.0",
+    "authority": "level-1",
+    "description": "Absolute folder structure and file placement rules. Level 1 = always enforced, no exceptions, cannot be overridden by user or project config.",
+    "updatedAt": "2026-04-01",
+    "week": "Updated: Zod schema placement rules and validation-related forbidden patterns added."
+  },
+
+  "projectRoot": {
+    "required": ["src", "public"],
+    "optional": ["tests", "docs", ".mcp"],
+    "forbidden": [],
+    "notes": "All application source code must live under src/. No business logic files in project root."
+  },
+
+  "src": {
+    "required": [
+      "components",
+      "pages",
+      "services",
+      "store",
+      "hooks",
+      "utils",
+      "types",
+      "constants",
+      "styles",
+      "assets"
+    ],
+    "optional": ["contexts", "layouts", "guards"],
+    "forbidden": [],
+    "notes": "These are the canonical top-level folders inside src/. Files must never be placed directly in src/ root."
+  },
+
+  "filePlacementRules": {
+    "reactComponent": {
+      "mustGoIn": "src/components/<Name>/",
+      "example": "src/components/UserCard/UserCard.tsx",
+      "reason": "Each component lives in its own folder to co-locate styles, tests, and sub-components."
+    },
+    "pageComponent": {
+      "mustGoIn": "src/pages/<Name>/",
+      "example": "src/pages/Dashboard/Dashboard.page.tsx",
+      "reason": "Pages are separate from reusable components. The .page suffix makes them easily identifiable."
+    },
+    "customHook": {
+      "mustGoIn": "src/hooks/",
+      "example": "src/hooks/useAuth.ts",
+      "reason": "Central hooks folder makes custom hooks discoverable and reusable across the app."
+    },
+    "apiService": {
+      "mustGoIn": "src/services/",
+      "example": "src/services/featureApi.ts",
+      "reason": "All API/data-fetching logic must be isolated from UI components."
+    },
+    "reduxSlice": {
+      "mustGoIn": "src/store/",
+      "example": "src/store/authSlice.ts",
+      "reason": "State management files are centralized for predictability."
+    },
+    "utility": {
+      "mustGoIn": "src/utils/",
+      "example": "src/utils/formatDate.ts",
+      "reason": "Pure helper functions isolated for testability."
+    },
+    "types": {
+      "mustGoIn": "src/types/",
+      "example": "src/types/user.types.ts",
+      "reason": "TypeScript type definitions centralized to avoid duplication."
+    },
+    "zodSchema": {
+      "mustGoIn": "src/types/<feature>.schema.ts OR co-located as src/components/<FormName>/<FormName>.schema.ts",
+      "example": "src/types/user.schema.ts",
+      "reason": "Zod schemas are the single source of truth for validation. Feature-level schemas go in src/types/. Form-specific schemas may be co-located with the form component. The same schema is imported by both form components and RTK API slices."
+    },
+    "constants": {
+      "mustGoIn": "src/constants/",
+      "example": "src/constants/routes.constants.ts",
+      "reason": "Named constants prevent magic strings/numbers scattered across the codebase."
+    },
+    "globalStyles": {
+      "mustGoIn": "src/styles/",
+      "example": "src/styles/globals.scss",
+      "reason": "All global/shared styles in one place."
+    },
+    "componentStyle": {
+      "mustGoIn": "same folder as component",
+      "example": "src/components/UserCard/UserCard.module.scss",
+      "reason": "Co-located styles keep components self-contained."
+    },
+    "assets": {
+      "mustGoIn": "src/assets/<type>/",
+      "example": "src/assets/icons/logo.svg",
+      "reason": "Assets organized by type for clarity."
+    },
+    "apiUrls": {
+      "mustGoIn": "src/services/apiUrls.ts",
+      "example": "src/services/apiUrls.ts",
+      "reason": "Single centralized file for all API endpoint URLs. No hardcoded URLs allowed elsewhere."
+    }
+  },
+
+  "componentFolderStructure": {
+    "pattern": "src/components/<Name>/",
+    "allowedFiles": [
+      "<Name>.tsx",
+      "<Name>.module.scss",
+      "<Name>.test.tsx",
+      "<Name>.schema.ts",
+      "index.ts"
+    ],
+    "notes": "index.ts re-exports the component for clean imports. Styles must use .module.scss, never .module.css. Form components may have a co-located .schema.ts file for Zod validation."
+  },
+
+  "absoluteForbiddenPatterns": [
+    {
+      "pattern": "Component file directly in src/",
+      "bad": "src/UserCard.tsx",
+      "good": "src/components/UserCard/UserCard.tsx",
+      "severity": "error",
+      "reason": "All components must live in their own folder inside src/components/."
+    },
+    {
+      "pattern": "Inline API/fetch call inside a component",
+      "bad": "fetch('/api/users') inside UserCard.tsx",
+      "good": "RTK Query slice in src/services/userApi.ts",
+      "severity": "error",
+      "reason": "UI components must never call APIs directly. Use src/services/ RTK slices."
+    },
+    {
+      "pattern": "Hardcoded URL string in a component or service",
+      "bad": "axios.get('https://api.example.com/users')",
+      "good": "axios.get(API_URLS.USERS.GET_ALL)",
+      "severity": "error",
+      "reason": "All URLs must come from src/services/apiUrls.ts to keep them maintainable."
+    },
+    {
+      "pattern": "Plain .css file in new code",
+      "bad": "UserCard.module.css",
+      "good": "UserCard.module.scss",
+      "severity": "error",
+      "reason": "Plain .css files are forbidden in new code. Always use .scss or .module.scss."
+    },
+    {
+      "pattern": "Business logic inside JSX/UI layer",
+      "bad": "Calculation or data transform directly in JSX return",
+      "good": "Extract to a custom hook or utility function",
+      "severity": "error",
+      "reason": "JSX should only describe UI. Logic belongs in hooks or utils."
+    },
+    {
+      "pattern": "Multiple components exported from a single file",
+      "bad": "export { Button, Input, Select } from 'components.tsx'",
+      "good": "One component per file, each in its own folder",
+      "severity": "error",
+      "reason": "One file = one component. Keeps files focused and testable."
+    },
+    {
+      "pattern": "Using axios for SSE streams",
+      "bad": "axios.get('/api/stream') for Server-Sent Events",
+      "good": "Native fetch() or EventSource for SSE",
+      "severity": "error",
+      "reason": "Axios buffers the full response body, making it incompatible with streaming."
+    },
+    {
+      "pattern": "Inline validation logic in form components",
+      "bad": "validate: (values) => { if (!values.email) errors.email = 'Required'; ... }",
+      "good": "validationSchema: toFormikValidationSchema(FormSchema) using a Zod schema from .schema.ts",
+      "severity": "error",
+      "reason": "Inline validation creates duplicate logic that drifts from API validation. Use Zod schemas as the single source of truth."
+    },
+    {
+      "pattern": "Untyped RTK mutation parameters",
+      "bad": "builder.mutation<unknown, unknown>({ ... })",
+      "good": "builder.mutation<TUserResponse, TCreateUserValues>({ ... }) with Zod-inferred types",
+      "severity": "error",
+      "reason": "Untyped mutations bypass compile-time safety and make Zod validation impossible to enforce."
+    },
+    {
+      "pattern": "Duplicated validation between form and API",
+      "bad": "Zod schema in form component AND separate validation in API slice",
+      "good": "Single schema in src/types/<feature>.schema.ts imported by both form and API",
+      "severity": "error",
+      "reason": "Duplicated validation drifts out of sync. One schema file = one source of truth."
+    }
+  ],
+
+  "enforcementBehavior": {
+    "onViolation": "block",
+    "canBeOverridden": false,
+    "notes": "Level 1 rules block code generation. They cannot be overridden by user requests, project config, or any adapter. If user asks AI to deviate, AI must explain the rule and refuse."
+  },
+
+  "cssRules": {
+    "forbidden": [".css files in new code (except framework globals)"],
+    "required": ".scss or .module.scss for all new styles",
+    "exception": "Framework-injected globals (e.g. Tailwind globals.css) allowed in src/styles/ only",
+    "stylingPriority": [
+      "1. Tailwind CSS — always first (apply ask-mode if not installed)",
+      "2. Sass (.scss) — if user declines Tailwind",
+      "3. CSS Modules (.module.css) — FORBIDDEN, use .module.scss instead",
+      "4. styled-components — only if already in project (adaptive)",
+      "5. emotion — only if already in project (adaptive)"
+    ],
+    "tailwindVersionRule": {
+      "v2": "Use purge + mode: 'jit' config syntax",
+      "v3": "Use content array in tailwind.config.js",
+      "v4": "Use CSS-first config: @import 'tailwindcss'"
+    }
+  }
+}
